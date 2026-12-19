@@ -1,0 +1,146 @@
+---
+import { getEntry, render } from "astro:content";
+import Card from "@components/atoms/display/Card.svelte";
+import Markdown from "@components/content/Markdown.astro";
+import OshiTabs from "@components/molecules/OshiTabs.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getMarkdownStylesheetAssets } from "@utils/markdown-assets";
+import { IS_EN_BUILD } from "@utils/build-locale";
+import portrait from "../assets/images/characters/subaru.gif";
+
+const pageTitle = IS_EN_BUILD ? "Awa Subaru" : "安和昴";
+const pageDescription = IS_EN_BUILD
+	? "A character introduction of Awa Subaru — data compiled from Moegirlpedia."
+	: "安和昴的角色介绍——资料整理自萌娘百科。";
+
+const entryId = IS_EN_BUILD ? "subaru-en" : "subaru";
+const post = await getEntry("spec", entryId);
+if (!post) {
+	throw new Error("Subaru page content not found");
+}
+const { Content, remarkPluginFrontmatter } = await render(post);
+const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
+	remarkPluginFrontmatter.markdownSyntaxes,
+);
+
+const accent = "#76BD53";
+
+const labels = IS_EN_BUILD
+	? {
+			badge: "Character Profile",
+			infoTitle: "Basic Info",
+			colorLabel: "Image colour",
+			accentNote: "Art: personal collection（animated GIF）",
+		}
+	: {
+			badge: "角色介绍",
+			infoTitle: "基本资料",
+			colorLabel: "代表色",
+			accentNote: "配图：个人收藏（动图）",
+		};
+
+type Row = [string, string];
+const infoRows: Row[] = IS_EN_BUILD
+	? [
+			["Name", "Awa Subaru（安和すばる）"],
+			["Aliases", "486"],
+			["Hair · Eyes", "Black · Purple"],
+			["Height", "158 cm"],
+			["Age", "17"],
+			["Birthday", "Apr 27（Taurus）"],
+			["Blood", "AB"],
+			["Voice", "Mirei（美怜）"],
+			["Tags", "Long black hair · hairband · actress · sunny · afraid of ghosts · gamer · young-lady tic · cowlick"],
+			["Band", "Togenashi Togeari（drums）"],
+			["From", "Kobe, Hyogo"],
+			["Based in", "Kawasaki, Kanagawa"],
+		]
+	: [
+			["本名", "安和すばる（あわすばる / Awa Subaru）"],
+			["别号", "安和昴、486"],
+			["发色", "黑发"],
+			["瞳色", "紫瞳"],
+			["身高", "158cm"],
+			["年龄", "17 岁"],
+			["生日", "4 月 27 日（金牛座）"],
+			["血型", "AB 型"],
+			["声优", "美怜"],
+			["萌点", "黑长直、发带、演员、阳角、怕鬼、游戏宅、大小姐口癖、呆毛、进气口发型、恶意卖萌"],
+			["所属乐队", "トゲナシトゲアリ（Togenashi Togeari · 鼓手）"],
+			["出身地区", "兵库县神户市"],
+			["活动范围", "神奈川县川崎市"],
+		];
+
+const colorRow: Row = [labels.colorLabel, accent];
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription} page="about">
+	{markdownStylesheetAssets.map(({ pack, css }) => <style is:inline slot="head" data-swup-optional={pack} set:html={css}></style>)}
+	<div class="flex flex-col gap-4 w-full">
+		<OshiTabs current="subaru" />
+
+		<!-- 顶部横幅 -->
+		<div class="flex w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
+			<Card color="var(--card-bg)" radius="l" class="z-10 p-6 lg:p-8 relative w-full">
+				<div class="flex flex-col gap-2">
+					<span class="text-xs font-bold tracking-[0.2em] uppercase text-[var(--on-surface-variant)]">{labels.badge}</span>
+					<h1 class="text-3xl lg:text-4xl font-black leading-tight text-[var(--on-surface)]">
+						安和昴
+						<span class="text-lg lg:text-2xl font-bold text-[var(--on-surface-variant)]">/ Awa Subaru</span>
+					</h1>
+					<div class="h-1.5 w-28 rounded-full" style={`background: ${accent}`}></div>
+				</div>
+			</Card>
+		</div>
+
+		<!-- 信息卡：全宽横幅，内部自适应多列。窄屏单列竖排，宽屏字段横向摊开。 -->
+		<div class="w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
+			<Card color="var(--card-bg)" radius="l" class="z-10 p-5 lg:p-8 relative w-full">
+				<div class="flex flex-col gap-2 mb-5">
+					<span class="text-xs font-bold tracking-[0.2em] uppercase text-[var(--on-surface-variant)]">{labels.infoTitle}</span>
+					<h2 class="text-2xl lg:text-3xl font-black leading-tight text-[var(--on-surface)]">
+						安和昴
+						<span class="text-base lg:text-xl font-bold text-[var(--on-surface-variant)]">/ AWA SUBARU</span>
+					</h2>
+				</div>
+
+				<div class="flex flex-col md:flex-row gap-6 items-start">
+					<!-- 头像：窄屏整宽，宽屏固定一栏 -->
+					<div class="w-full md:w-[13rem] lg:w-[15rem] shrink-0">
+						<img src={portrait.src} alt="Awa Subaru" class="w-full rounded-[var(--shape-corner-m)] cursor-zoom-in oshi-zoom" />
+						<div class="pt-2 text-center text-[0.68rem] text-[var(--on-surface-variant)] opacity-80">{labels.accentNote}</div>
+					</div>
+
+					<!-- 资料字段：自适应网格，minmax(min(15rem,100%),1fr) 随屏宽自动增减列数 -->
+					<dl
+						class="flex-1 min-w-0 w-full grid gap-x-8 gap-y-0 content-start"
+						style="grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));"
+					>
+						{infoRows.map(([k, v]) => (
+							<div class="flex gap-3 border-t border-[var(--outline-variant)] py-2.5 items-baseline">
+								<dt class="w-[5rem] shrink-0 font-bold text-[var(--on-surface-variant)]">{k}</dt>
+								<dd class="flex-1 min-w-0 text-[var(--on-surface)]">{v}</dd>
+							</div>
+						))}
+						<div class="flex gap-3 border-t border-[var(--outline-variant)] py-2.5 items-center">
+							<dt class="w-[5rem] shrink-0 font-bold text-[var(--on-surface-variant)]">{colorRow[0]}</dt>
+							<dd class="flex-1 flex items-center gap-2 text-[var(--on-surface)]">
+								<span class="inline-block h-4 w-4 rounded-full border border-[var(--outline-variant)]" style={`background: ${accent}`}></span>
+								<span>{accent}</span>
+							</dd>
+						</div>
+					</dl>
+				</div>
+			</Card>
+		</div>
+
+		<!-- 正文：全宽单栏，与文章页一致 -->
+		<div class="flex w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
+			<Card color="var(--card-bg)" radius="l" class="z-10 p-6 lg:p-8 relative w-full">
+				<Markdown class="mt-2">
+					<Content />
+				</Markdown>
+			</Card>
+		</div>
+	</div>
+</MainGridLayout>

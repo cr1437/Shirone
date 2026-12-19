@@ -1,0 +1,154 @@
+/* ============================================================
+   玻璃风格层（liquid glass / 毛玻璃）
+   ------------------------------------------------------------
+   由显示设置「界面风格」切换；也可直接用 localStorage:
+     surface-style = "glass" | "md3"
+   html[data-surface-style="glass"] 下，全站表面变为半透明 + 背景模糊。
+   配方参考：haloo-cod/Nebula 的 CSS 毛玻璃（半透明底 + backdrop-filter）。
+   ============================================================ */
+
+/* ---------- 1. 表面色令牌 → 半透明 ---------- */
+html[data-surface-style="glass"] {
+	--card-bg: rgba(255, 255, 255, 0.72);
+	--float-panel-bg: rgba(255, 255, 255, 0.78);
+	--glass-blur: 22px;
+	--glass-soft: rgba(255, 255, 255, 0.66);
+
+	/* surface 容器层级：按钮 / 分段 / 开关 / 输入 / 菜单等控件统一玻璃化 */
+	--surface-container-lowest: rgba(255, 255, 255, 0.64);
+	--surface-container-low: rgba(255, 255, 255, 0.68);
+	--surface-container: rgba(255, 255, 255, 0.72);
+	--surface-container-high: rgba(255, 255, 255, 0.77);
+	--surface-container-highest: rgba(255, 255, 255, 0.82);
+
+	/* 强调色容器：半透明玻璃（保留色相） */
+	--primary-container: color-mix(in oklab, var(--mc-primary-container, oklch(0.9 0.06 var(--hue))) 60%, transparent);
+	--secondary-container: color-mix(in oklab, var(--mc-secondary-container, oklch(0.9 0.05 calc(var(--hue) + 65))) 60%, transparent);
+	--tertiary-container: color-mix(in oklab, var(--mc-tertiary-container, oklch(0.9 0.05 calc(var(--hue) - 100))) 60%, transparent);
+
+	/* 页面基底 / 代码块顶栏保持不透明：玻璃只做表面层 */
+	--page-bg: var(--mc-surface-container-low, oklch(0.965 0.01 var(--hue)));
+	--codeblock-topbar-bg: var(--mc-surface-container, oklch(0.94 0.01 var(--hue)));
+}
+
+html[data-surface-style="glass"].dark {
+	--card-bg: rgba(30, 32, 40, 0.72);
+	--float-panel-bg: rgba(30, 32, 40, 0.78);
+	--glass-soft: rgba(30, 32, 40, 0.66);
+
+	--surface-container-lowest: rgba(30, 32, 40, 0.64);
+	--surface-container-low: rgba(30, 32, 40, 0.68);
+	--surface-container: rgba(30, 32, 40, 0.72);
+	--surface-container-high: rgba(30, 32, 40, 0.77);
+	--surface-container-highest: rgba(30, 32, 40, 0.82);
+
+	--primary-container: color-mix(in oklab, var(--mc-primary-container, oklch(0.36 0.1 var(--hue))) 60%, transparent);
+	--secondary-container: color-mix(in oklab, var(--mc-secondary-container, oklch(0.37 0.08 calc(var(--hue) + 65))) 60%, transparent);
+	--tertiary-container: color-mix(in oklab, var(--mc-tertiary-container, oklch(0.37 0.08 calc(var(--hue) - 100))) 60%, transparent);
+
+	--page-bg: var(--surface);
+	--codeblock-topbar-bg: var(--mc-surface-container-low, oklch(0.19 0.014 var(--hue)));
+}
+
+/* ---------- 2. 主要表面背景模糊 ---------- */
+html[data-surface-style="glass"] :is(
+	.m3-card,
+	.m3-blog-postcard,
+	.post-card,
+	.ai-summary-card,
+	.last-updated-notice,
+	.album-card,
+	.anime-card,
+	.skill-card,
+	.project-card,
+	.moment-card,
+	.game-card,
+	.friend-card,
+	.device-card,
+	.compass-tile,
+	.timeline-card,
+	.float-panel,
+	.context-menu,
+	.m3-menu,
+	.m3-dialog,
+	.m3-alert,
+	.m3-sheet,
+	.m3-sheet-side,
+	.m3-floating-toc-panel,
+	.m3-snackbar,
+	.m3-tooltip__tip,
+	.m3-fab
+) {
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+	backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+/* ---------- 3. 上下文菜单 / 导航下拉：底色跟随玻璃面板 ---------- */
+html[data-surface-style="glass"] .context-menu-layer .context-menu {
+	background: var(--float-panel-bg);
+}
+
+html[data-surface-style="glass"] .top-app-bar__submenu {
+	background: var(--float-panel-bg);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+	backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+/* ---------- 3.5 顶栏 ----------
+   悬浮胶囊的玻璃材质由 TopAppBar.astro 自身负责（无论经典 MD3 还是毛玻璃界面风格都保持胶囊玻璃）。 */
+
+/* ---------- 3.6 提示气泡：暗色玻璃 ---------- */
+html[data-surface-style="glass"] .m3-tooltip__tip {
+	background: color-mix(in oklab, var(--inverse-surface) 85%, transparent);
+}
+
+/* ---------- 3.7 侧边抽屉（导航侧边栏）：玻璃面板 ---------- */
+html[data-surface-style="glass"] .site-drawer__panel {
+	background: var(--float-panel-bg);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+	backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+/* ----------3.8控件补齐：outlined 输入 /卡片、实底强调控件 →玻璃 ---------- */
+html[data-surface-style="glass"] .m3-text-field--outlined {
+	background: var(--glass-soft);
+}
+
+html[data-surface-style="glass"] .m3-card--outlined {
+	--m3-card-bg: var(--glass-soft);
+}
+
+html[data-surface-style="glass"] .m3-button--filled:not(.m3-button--disabled) {
+	background: color-mix(in oklab, var(--primary)82%, transparent);
+}
+
+html[data-surface-style="glass"] .m3-chip--tonal.m3-chip--selected,
+html[data-surface-style="glass"] .m3-chip--tonal.m3-chip--selected:hover {
+	background: color-mix(in oklab, var(--primary)82%, transparent);
+}
+
+html[data-surface-style="glass"] .m3-switch__input:checked ~ .m3-switch__track {
+	background: color-mix(in oklab, var(--primary)88%, transparent);
+	border-color: color-mix(in oklab, var(--primary)88%, transparent);
+}
+
+html[data-surface-style="glass"] .m3-blog-pagination__num--active,
+html[data-surface-style="glass"] .m3-blog-pagination__num--active:hover {
+	background: color-mix(in oklab, var(--primary)85%, transparent);
+}
+
+html[data-surface-style="glass"] .m3-blog-archive__dot {
+	background: var(--glass-soft);
+}
+
+html[data-surface-style="glass"] .m3-blog-archive__item:hover .m3-blog-archive__cat {
+	background: color-mix(in oklab, var(--primary)82%, transparent);
+}
+
+html[data-surface-style="glass"] .feed-guide [class*="bg-[var(--primary)]"] {
+	background: color-mix(in oklab, var(--primary)82%, transparent);
+}
+
+/* ----------4.注释 ----------
+   切换回 MD3：界面风格选「经典 MD3」（或 localStorage surface-style=md3），
+   本文件全部规则自动失效，恢复原始 M3E 表面。 */

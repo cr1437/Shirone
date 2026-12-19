@@ -1,0 +1,149 @@
+---
+import { getEntry, render } from "astro:content";
+import Card from "@components/atoms/display/Card.svelte";
+import Markdown from "@components/content/Markdown.astro";
+import OshiTabs from "@components/molecules/OshiTabs.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getMarkdownStylesheetAssets } from "@utils/markdown-assets";
+import { IS_EN_BUILD } from "@utils/build-locale";
+import portrait from "../assets/images/characters/nina.gif";
+import extraGif from "../assets/images/characters/nina-extra.gif";
+
+const pageTitle = IS_EN_BUILD ? "Iseri Nina" : "井芹仁菜";
+const pageDescription = IS_EN_BUILD
+	? "A character introduction of Iseri Nina — data compiled from Moegirlpedia."
+	: "井芹仁菜的角色介绍——资料整理自萌娘百科。";
+
+const entryId = IS_EN_BUILD ? "nina-en" : "nina";
+const post = await getEntry("spec", entryId);
+if (!post) {
+	throw new Error("Nina page content not found");
+}
+const { Content, remarkPluginFrontmatter } = await render(post);
+const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
+	remarkPluginFrontmatter.markdownSyntaxes,
+);
+
+const accent = "#D90E2C";
+
+const labels = IS_EN_BUILD
+	? {
+			badge: "Character Profile",
+			infoTitle: "Basic Info",
+			colorLabel: "Image colour",
+			accentNote: "Art: personal collection（animated GIF）",
+		}
+	: {
+			badge: "角色介绍",
+			infoTitle: "基本资料",
+			colorLabel: "代表色",
+			accentNote: "配图：个人收藏（动图）",
+		};
+
+type Row = [string, string];
+const infoRows: Row[] = IS_EN_BUILD
+	? [
+			["Name", "Iseri Nina（井芹仁菜 / いせりにな）"],
+			["Aliases", "27 · Nina · The Kid · 虾仁芹菜 (name pun)"],
+			["Hair · Eyes", "Brown · Blue"],
+			["Height", "152 cm"],
+			["Age", "17"],
+			["Birthday", "Oct 24（Scorpio）"],
+			["Blood", "A"],
+			["Voice", "Rina（理名）"],
+			["Tags", "Schoolgirl · band vocalist · lyricist · little sister · low twin-tails · stubborn · earnest"],
+			["Band", "Togenashi Togeari"],
+			["From", "Kumamoto → Kawasaki"],
+			["Series", "GIRLS BAND CRY（Toei Animation）"],
+		]
+	: [
+			["本名", "井芹仁菜（いせりにな / Iseri Nina）"],
+			["别号", "27、Nina、小孩、小孩姐、虾仁芹菜"],
+			["发色", "棕发"],
+			["瞳色", "蓝瞳"],
+			["身高", "152cm"],
+			["年龄", "17 岁"],
+			["生日", "10 月 24 日（天蝎座）"],
+			["血型", "A 型"],
+			["声优", "理名"],
+			["萌点", "高中生、乐队主唱、作词、妹妹、短发、下双马尾、鬓角须、强气、有原则、固执、认真、耿直"],
+			["所属乐队", "トゲナシトゲアリ（Togenashi Togeari）"],
+			["出身地区", "熊本县（后赴川崎）"],
+			["登场作品", "《GIRLS BAND CRY》（东映动画）"],
+		];
+
+// 代表色单独成行，其余资料按字段摊平为自适应网格
+const colorRow: Row = [labels.colorLabel, accent];
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription} page="about">
+	{markdownStylesheetAssets.map(({ pack, css }) => <style is:inline slot="head" data-swup-optional={pack} set:html={css}></style>)}
+	<div class="flex flex-col gap-4 w-full">
+		<OshiTabs current="nina" />
+
+		<!-- 顶部横幅 -->
+		<div class="flex w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
+			<Card color="var(--card-bg)" radius="l" class="z-10 p-6 lg:p-8 relative w-full">
+				<div class="flex flex-col gap-2">
+					<span class="text-xs font-bold tracking-[0.2em] uppercase text-[var(--on-surface-variant)]">{labels.badge}</span>
+					<h1 class="text-3xl lg:text-4xl font-black leading-tight text-[var(--on-surface)]">
+						井芹仁菜
+						<span class="text-lg lg:text-2xl font-bold text-[var(--on-surface-variant)]">/ Iseri Nina</span>
+					</h1>
+					<div class="h-1.5 w-28 rounded-full" style={`background: ${accent}`}></div>
+				</div>
+			</Card>
+		</div>
+
+		<!-- 信息卡：全宽横幅，内部自适应多列。窄屏单列竖排，宽屏字段横向摊开。 -->
+		<div class="w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
+			<Card color="var(--card-bg)" radius="l" class="z-10 p-5 lg:p-8 relative w-full">
+				<div class="flex flex-col gap-2 mb-5">
+					<span class="text-xs font-bold tracking-[0.2em] uppercase text-[var(--on-surface-variant)]">{labels.infoTitle}</span>
+					<h2 class="text-2xl lg:text-3xl font-black leading-tight text-[var(--on-surface)]">
+						井芹仁菜
+						<span class="text-base lg:text-xl font-bold text-[var(--on-surface-variant)]">/ ISERI NINA</span>
+					</h2>
+				</div>
+
+				<div class="flex flex-col md:flex-row gap-6 items-start">
+					<!-- 头像：窄屏整宽，宽屏固定一栏 -->
+					<div class="w-full md:w-[13rem] lg:w-[15rem] shrink-0">
+						<img src={portrait.src} alt="Iseri Nina" class="w-full rounded-[var(--shape-corner-m)] cursor-zoom-in oshi-zoom" />
+						<div class="pt-2 text-center text-[0.68rem] text-[var(--on-surface-variant)] opacity-80">{labels.accentNote}</div>
+					</div>
+
+					<!-- 资料字段：自适应网格，minmax(min(15rem,100%),1fr) 随屏宽自动增减列数 -->
+					<dl
+						class="flex-1 min-w-0 w-full grid gap-x-8 gap-y-0 content-start"
+						style="grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));"
+					>
+						{infoRows.map(([k, v]) => (
+							<div class="flex gap-3 border-t border-[var(--outline-variant)] py-2.5 items-baseline">
+								<dt class="w-[5rem] shrink-0 font-bold text-[var(--on-surface-variant)]">{k}</dt>
+								<dd class="flex-1 min-w-0 text-[var(--on-surface)]">{v}</dd>
+							</div>
+						))}
+						<div class="flex gap-3 border-t border-[var(--outline-variant)] py-2.5 items-center">
+							<dt class="w-[5rem] shrink-0 font-bold text-[var(--on-surface-variant)]">{colorRow[0]}</dt>
+							<dd class="flex-1 flex items-center gap-2 text-[var(--on-surface)]">
+								<span class="inline-block h-4 w-4 rounded-full border border-[var(--outline-variant)]" style={`background: ${accent}`}></span>
+								<span>{accent}</span>
+							</dd>
+						</div>
+					</dl>
+				</div>
+			</Card>
+		</div>
+
+		<!-- 正文：全宽单栏，与文章页一致 -->
+		<div class="flex w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
+			<Card color="var(--card-bg)" radius="l" class="z-10 p-6 lg:p-8 relative w-full">
+				<img src={extraGif.src} alt="Iseri Nina（动图）" class="w-full rounded-[var(--shape-corner-m)] mb-4 cursor-zoom-in oshi-zoom" />
+				<Markdown class="mt-2">
+					<Content />
+				</Markdown>
+			</Card>
+		</div>
+	</div>
+</MainGridLayout>
