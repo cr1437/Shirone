@@ -7,7 +7,7 @@ tags:
   - 安卓
   - 验收
 category: "日常"
-draft: true
+draft: false
 lang: ""
 updated: 2026-12-20
 aiSummary: AI 摘要：这是移动端验收文章。
