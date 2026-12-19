@@ -11,18 +11,15 @@ export interface BannerStateInput {
 	fullscreenLayout?: FullscreenWallpaperLayout;
 	page: SidebarPage | undefined;
 	viewport: BannerViewport;
-	imageCount: number;
-	carouselEnabled: boolean;
-	reducedMotion: boolean;
+	/** 固定壁纸是否可用（空配置时不渲染舞台） */
+	hasImage: boolean;
 	/** 当前页面上下文标题（非空时 fullscreen classic 非首页可显示 context 文案） */
 	contextTitle?: string;
 }
 
 export interface BannerState {
 	visible: boolean;
-	assetGroup: BannerViewport | null;
 	copyMode: BannerCopyMode;
-	rotate: boolean;
 	transparentTopAppBar: boolean;
 	contentLayout: BannerContentLayout;
 }
@@ -36,29 +33,28 @@ export interface BannerState {
  */
 export function resolveBannerState(input: BannerStateInput): BannerState {
 	const isHome = input.page === "home";
-	const hasImages = input.imageCount > 0;
 	if (input.mode === "fullscreen") {
-		const visible = hasImages;
+		const visible = input.hasImage;
 		const classicContext =
 			input.fullscreenLayout === "classic" &&
 			!isHome &&
 			Boolean(input.contextTitle);
 		return {
 			visible,
-			assetGroup: visible ? input.viewport : null,
-			copyMode: isHome ? "home" : classicContext ? "context" : null,
-			rotate:
-				visible &&
-				input.carouselEnabled &&
-				input.imageCount > 1 &&
-				!input.reducedMotion,
+			copyMode: !visible
+				? null
+				: isHome
+					? "home"
+					: classicContext
+						? "context"
+						: null,
 			transparentTopAppBar: visible,
 			contentLayout: "compact",
 		};
 	}
 	const visible =
 		input.mode === "banner" &&
-		hasImages &&
+		input.hasImage &&
 		(input.viewport === "desktop" || isHome);
 	const copyMode: BannerCopyMode = !visible
 		? null
@@ -67,13 +63,7 @@ export function resolveBannerState(input: BannerStateInput): BannerState {
 			: "context";
 	return {
 		visible,
-		assetGroup: visible ? input.viewport : null,
 		copyMode,
-		rotate:
-			visible &&
-			input.carouselEnabled &&
-			input.imageCount > 1 &&
-			!input.reducedMotion,
 		transparentTopAppBar: visible,
 		contentLayout: visible ? "banner" : "compact",
 	};

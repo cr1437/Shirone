@@ -4,8 +4,8 @@ import Snackbar from "@components/atoms/overlay/Snackbar.svelte";
 import ConfigCarrier from "@components/system/ConfigCarrier.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
 import { resolveAsset } from "@utils/asset-utils";
-import { pathsEqual, toAbsoluteUrl, url } from "@utils/url-utils";
 import { isEnglishSite, languageSwitchHref } from "@utils/language-utils";
+import { pathsEqual, toAbsoluteUrl, url } from "@utils/url-utils";
 import {
 	expressiveCodeConfig,
 	profileConfig,
@@ -27,7 +27,7 @@ import {
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
 } from "../constants/constants";
 import { defaultFavicons } from "../constants/icon";
-import type { BannerSourceValue, Favicon } from "../types/config";
+import type { Favicon } from "../types/config";
 import { createFontRoleStyle } from "../utils/font-options";
 import { resolvePageWidth } from "../utils/responsive-utils";
 import "../styles/main.css";
@@ -60,25 +60,13 @@ const canonicalUrl = Astro.site
 	: Astro.url;
 /** 另一语言版本的同页 URL（hreflang 备用链接） */
 const alternateLanguageUrl = Astro.site
-	? new URL(languageSwitchHref(Astro.url.pathname) + Astro.url.search, Astro.site)
+	? new URL(
+			languageSwitchHref(Astro.url.pathname) + Astro.url.search,
+			Astro.site,
+		)
 	: languageSwitchHref(Astro.url.pathname);
-function getFirstBannerImage(source: BannerSourceValue | undefined): string {
-	if (!source) return "";
-	if (Array.isArray(source)) return source[0] || "";
-	return source.light[0] || source.dark[0] || "";
-}
-
-function hasBannerImages(source: BannerSourceValue | undefined): boolean {
-	if (!source) return false;
-	if (Array.isArray(source)) return source.length > 0;
-	return source.light.length > 0 || source.dark.length > 0;
-}
-
-const defaultSocialImage =
-	siteConfig.ogImage ||
-	getFirstBannerImage(siteConfig.banner.src.desktop) ||
-	getFirstBannerImage(siteConfig.banner.src.mobile) ||
-	"";
+const bannerImageSrc = siteConfig.banner.src.trim();
+const defaultSocialImage = siteConfig.ogImage || bannerImageSrc || "";
 const candidateOgImage = ogImage || banner || defaultSocialImage;
 const resolvedOgImage = await resolveAsset(candidateOgImage);
 const absoluteOgImage = toAbsoluteUrl(resolvedOgImage, canonicalUrl);
@@ -96,8 +84,8 @@ const defaultTextureOpacity = textureOptions.defaultOpacity;
 const textureEnabled = textureOptions.enable;
 const umamiOptions = resolveUmamiOptions(umamiConfig);
 
-const hasDesktopBanner = hasBannerImages(siteConfig.banner.src.desktop);
-const hasMobileBanner = hasBannerImages(siteConfig.banner.src.mobile);
+// 全站只有一张固定壁纸：桌面与移动布局共用同一张图。
+const hasBannerImage = Boolean(bannerImageSrc);
 
 let pageTitle: string;
 if (title) {
@@ -250,8 +238,8 @@ const hasMonoFont =
 		data-banner-visible="false"
 		data-banner-layout="compact"
 		data-banner-top-app-bar="false"
-		data-banner-has-desktop={String(hasDesktopBanner)}
-		data-banner-has-mobile={String(hasMobileBanner)}
+		data-banner-has-desktop={String(hasBannerImage)}
+		data-banner-has-mobile={String(hasBannerImage)}
 	>
 		<ConfigCarrier></ConfigCarrier>
 		{umamiOptions && <UmamiRuntime />}

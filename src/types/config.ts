@@ -30,18 +30,9 @@ export type DisplaySettingsConfig = {
 	surfaceStyle?: boolean;
 };
 
-export type BannerThemeSource = {
-	light: string[];
-	dark: string[];
-};
-
-export type BannerSourceValue = string[] | BannerThemeSource;
-
 export type BannerConfig = {
-	src: {
-		desktop: BannerSourceValue;
-		mobile: BannerSourceValue;
-	};
+	/** 固定背景图：`src/assets` 下的相对路径，或 `/public`、`http(s)` 绝对地址。全站只使用这一张图，不再轮换。 */
+	src: string;
 	position?: "top" | "center" | "bottom";
 	dim: {
 		enable: boolean;
@@ -64,20 +55,6 @@ export type BannerConfig = {
 			loop: boolean;
 		};
 	};
-	carousel: {
-		enable: boolean;
-		interval: number;
-		/** 交叉淡入淡出过渡时长（毫秒，默认 1200） */
-		fadeDuration?: number;
-		/** 运镜呼吸动画模式："ken-burns"（默认，序列运镜）| "zoom-in" | "zoom-out" | "pan-left" | "pan-right" | "none" */
-		animation?:
-			| "ken-burns"
-			| "zoom-in"
-			| "zoom-out"
-			| "pan-left"
-			| "pan-right"
-			| "none";
-	};
 	waves: {
 		enable: boolean;
 	};
@@ -88,7 +65,7 @@ export type SiteConfig = {
 	base?: string;
 	title: string;
 	subtitle: string;
-	/** 默认社交媒体分享预览图（og:image / twitter:image），支持本地相对路径或远程绝对链接。未配置时自动回退为第一张桌面版横幅壁纸。 */
+	/** 默认社交媒体分享预览图（og:image / twitter:image），支持本地相对路径或远程绝对链接。未配置时自动回退为固定壁纸。 */
 	ogImage?: string;
 	topAppBar: {
 		/** 桌面端标题与导航内容组的对齐方式。 */

@@ -6,6 +6,9 @@
  * 菜单按钮点击派发 site-drawer:toggle 事件，由 SiteNavigationDrawer 监听开合。
  */
 import IconButton from "@components/atoms/action/IconButton.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { languageSwitchHref } from "@utils/language-utils";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
 import { url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
@@ -14,9 +17,6 @@ import { navBarConfig } from "@/config/navBarConfig";
 import DisplaySettings from "./DisplaySettings.svelte";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import Search from "./Search.svelte";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import { languageSwitchHref } from "@utils/language-utils";
 
 const className = Astro.props.class;
 const links = resolveNavBarLinks(navBarConfig.links);
@@ -37,7 +37,7 @@ function isActive(link: (typeof links)[number]): boolean {
 <div
 	id="navbar"
 	class:list={[
-		"top-app-bar fixed top-0 left-0 right-0 z-50 onload-animation backdrop-blur-md transition",
+		"top-app-bar fixed z-50 onload-animation",
 		className,
 	]}
 >
@@ -240,29 +240,85 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 </script>}
 
 <style>
+	/* 悬浮胶囊顶栏：不贴顶、不全宽铺满，始终是一枚圆角玻璃胶囊。
+	   玻璃的浅色高光 / 深色投影是压在壁纸与正文之上的材质表达，
+	   白/黑半透明值只服务于这层玻璃本身的可读性。 */
 	.top-app-bar {
-		background: color-mix(in oklab, var(--surface) 92%, transparent);
-		box-shadow: var(--m3e-elevation-1);
+		--top-app-bar-bg: color-mix(in oklab, var(--surface) 66%, transparent);
+		--top-app-bar-bg-scrolled: color-mix(in oklab, var(--surface) 80%, transparent);
+		--top-app-bar-border: color-mix(in oklab, var(--on-surface) 12%, transparent);
+		--top-app-bar-shadow:
+			0 0.625rem 1.875rem rgba(15, 23, 42, 0.12),
+			0 0.125rem 0.5rem rgba(15, 23, 42, 0.06),
+			inset 0 1px 0 rgba(255, 255, 255, 0.58);
+		position: fixed;
+		top: 0.75rem;
+		left: 0;
+		right: 0;
+		z-index: 50;
+		width: min(calc(100% - 1rem), var(--page-width));
+		margin-inline: auto;
+		border: 1px solid var(--top-app-bar-border);
+		border-radius: var(--shape-corner-full);
+		background: var(--top-app-bar-bg);
+		-webkit-backdrop-filter: blur(22px) saturate(180%);
+		backdrop-filter: blur(22px) saturate(180%);
+		box-shadow: var(--top-app-bar-shadow);
 		transition:
 			background-color var(--m3e-duration-medium) var(--m3e-easing-standard),
+			border-color var(--m3e-duration-medium) var(--m3e-easing-standard),
 			box-shadow var(--m3e-duration-medium) var(--m3e-easing-standard),
 			color var(--m3e-duration-short) var(--m3e-easing-standard);
 	}
 
-	.top-app-bar--scrolled:not(.top-app-bar--transparent) {
-		background: color-mix(in oklab, var(--surface-container) 95%, transparent);
-		box-shadow: var(--m3e-elevation-2);
+	@media (min-width: 768px) {
+		.top-app-bar {
+			width: min(calc(100% - 1.5rem), var(--page-width));
+		}
 	}
 
-		.top-app-bar--transparent {
-			background: transparent;
-			box-shadow: none;
-			backdrop-filter: none;
-			color: white;
-			--on-surface: white;
-			--on-surface-variant: rgba(255, 255, 255, 0.9);
-			--primary: white;
+	@media (max-width: 767.98px) {
+		.top-app-bar > div {
+			padding-inline: 0.5rem;
 		}
+	}
+
+	:global(html.dark) .top-app-bar {
+		--top-app-bar-bg: color-mix(in oklab, var(--surface) 60%, transparent);
+		--top-app-bar-bg-scrolled: color-mix(in oklab, var(--surface) 76%, transparent);
+		--top-app-bar-border: rgba(255, 255, 255, 0.14);
+		--top-app-bar-shadow:
+			0 0.75rem 2rem rgba(0, 0, 0, 0.36),
+			0 0.125rem 0.5rem rgba(0, 0, 0, 0.22),
+			inset 0 1px 0 rgba(255, 255, 255, 0.16);
+	}
+
+	.top-app-bar--scrolled:not(.top-app-bar--transparent) {
+		background: var(--top-app-bar-bg-scrolled);
+	}
+
+	/* 压在壁纸上时仍是玻璃胶囊：亮色主题用浅色磨砂玻璃（深色文字），
+	   暗色主题换成暗色着色玻璃并切到白色前景，两种壁纸下都保持清晰。 */
+	.top-app-bar--transparent {
+		background: color-mix(in oklab, var(--surface) 62%, transparent);
+		border-color: rgba(255, 255, 255, 0.55);
+		box-shadow:
+			0 0.75rem 2.25rem rgba(15, 23, 42, 0.18),
+			0 0.125rem 0.5rem rgba(15, 23, 42, 0.08),
+			inset 0 1px 0 rgba(255, 255, 255, 0.72);
+	}
+
+	:global(html.dark) .top-app-bar--transparent {
+		background: rgba(14, 18, 28, 0.36);
+		border-color: rgba(255, 255, 255, 0.24);
+		box-shadow:
+			0 0.75rem 2.25rem rgba(0, 0, 0, 0.3),
+			inset 0 1px 0 rgba(255, 255, 255, 0.3);
+		color: white;
+		--on-surface: white;
+		--on-surface-variant: rgba(255, 255, 255, 0.9);
+		--primary: white;
+	}
 
 			:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded) {
 				--on-surface: var(--mc-on-surface);
@@ -290,10 +346,6 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 			--primary: var(--mc-primary);
 			color: var(--mc-on-surface);
 		}
-
-		.top-app-bar--transparent .top-app-bar__nav-link--active::after {
-		background: white;
-	}
 
 	.top-app-bar__nav-link--active {
 		color: var(--primary);

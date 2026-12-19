@@ -3,8 +3,8 @@ import type {
 	ResolvedTextureOptions,
 	TextureConfig,
 } from "@/types/textureConfig";
-import { withUserConfig } from "../utils/config-overlay.ts";
 import { BUILD_BASE, BUILD_LANG, IS_EN_BUILD } from "../utils/build-locale.ts";
+import { withUserConfig } from "../utils/config-overlay.ts";
 
 /**
  * 站点核心配置：标题 / 语言 / 主题色（HCT 动态配色）/ 横幅 / 目录 / 进度条 / favicon。
@@ -51,10 +51,8 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 		allowMotion: true,
 	},
 	banner: {
-		src: {
-			desktop: ["assets/images/banner/desktop/1.webp", "assets/images/banner/desktop/2.webp", "assets/images/banner/desktop/3.webp", "assets/images/banner/desktop/4.webp", "assets/images/banner/desktop/5.webp"],
-			mobile: ["assets/images/banner/mobile/1.webp", "assets/images/banner/mobile/2.webp", "assets/images/banner/mobile/3.webp", "assets/images/banner/mobile/4.webp"],
-		},
+		// 全站固定壁纸（单一图片，不再轮换）；相对路径基于 src/assets。
+		src: "assets/images/wallpaper/shirone-hero.jpg",
 		position: "center",
 		dim: {
 			enable: true,
@@ -85,12 +83,6 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 				pauseTime: 2000,
 				loop: true,
 			},
-		},
-		carousel: {
-			enable: true,
-			interval: 6000,
-			fadeDuration: 1200,
-			animation: "ken-burns",
 		},
 		waves: {
 			enable: true,

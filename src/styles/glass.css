@@ -94,16 +94,8 @@ html[data-surface-style="glass"] .top-app-bar__submenu {
 	backdrop-filter: blur(var(--glass-blur)) saturate(160%);
 }
 
-/* ---------- 3.5 顶栏：玻璃条（透明态除外，保持横幅上的全透明效果） ---------- */
-html[data-surface-style="glass"] .top-app-bar:not(.top-app-bar--transparent) {
-	background: color-mix(in oklab, var(--surface) 65%, transparent);
-	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-	backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-}
-
-html[data-surface-style="glass"] .top-app-bar--scrolled:not(.top-app-bar--transparent) {
-	background: color-mix(in oklab, var(--surface) 72%, transparent);
-}
+/* ---------- 3.5 顶栏 ----------
+   悬浮胶囊的玻璃材质由 TopAppBar.astro 自身负责（无论经典 MD3 还是毛玻璃界面风格都保持胶囊玻璃）。 */
 
 /* ---------- 3.6 提示气泡：暗色玻璃 ---------- */
 html[data-surface-style="glass"] .m3-tooltip__tip {
