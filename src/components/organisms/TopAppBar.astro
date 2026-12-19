@@ -9,7 +9,7 @@ import IconButton from "@components/atoms/action/IconButton.svelte";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
 import { url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
-import { siteConfig } from "@/config";
+import { profileConfig, siteConfig } from "@/config";
 import { navBarConfig } from "@/config/navBarConfig";
 import DisplaySettings from "./DisplaySettings.svelte";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
@@ -49,7 +49,13 @@ function isActive(link: (typeof links)[number]): boolean {
 			href={url("/")}
 			class="group flex h-10 items-center gap-2 px-2 text-[var(--on-surface)] transition whitespace-nowrap"
 		>
-			<span class="h-5 w-1 rounded-full bg-[var(--primary)] transition-all group-hover:h-7"></span>
+			<img
+				src={url(profileConfig.avatar ?? "/images/churan-avatar-static.webp")}
+				alt=""
+				width="32"
+				height="32"
+				class="h-8 w-8 shrink-0 rounded-full object-cover transition-transform group-hover:scale-105"
+			/>
 			<span class="text-lg font-bold group-hover:text-[var(--primary)]">{siteConfig.title}</span>
 		</a>
 		<nav class:list={["top-app-bar__nav hidden h-full items-center gap-1 lg:flex", siteConfig.topAppBar.contentAlign === "center" ? "lg:absolute lg:left-1/2 lg:-translate-x-1/2" : "ml-4"]} aria-label="Main navigation">

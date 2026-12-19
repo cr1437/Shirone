@@ -21,10 +21,6 @@ declare global {
 		__shironeUmamiStatsPromises?: Record<string, Promise<OddmiscStatsResult>>;
 		__shironeNavigationBound?: boolean;
 		__shironeSidebarBound?: boolean;
-		__live2dBooted?: boolean;
-		OML2D?: {
-			loadOml2d: (options: Record<string, unknown>) => unknown;
-		};
 		pagefind: {
 			search: (query: string) => Promise<{
 				results: Array<{

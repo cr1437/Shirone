@@ -107,7 +107,8 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 		style: "dual",
 	},
 	favicon: [
-		{ src: "/logo/churan-favicon-64.png", sizes: "64x64" },
+		{ src: "/logo/churan-favicon-64-v2.png", sizes: "64x64" },
+		{ src: "/logo/churan-favicon-192-v2.png", sizes: "192x192" },
 	],
 });
 
