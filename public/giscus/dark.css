@@ -44,3 +44,91 @@
 	font-weight: 600;
 	letter-spacing: 0.01em;
 }
+/* --------------------------------------------------------------------------
+ * Glass theme — mirrors Shirone's dark glass tokens (hue 176):
+ * translucent surfaces over the blurred wallpaper, soft hairline borders,
+ * mint accent with dark text, and the site's rounded geometry.
+ * ------------------------------------------------------------------------ */
+main {
+	--color-canvas-default: rgba(255, 255, 255, 0.05);
+	--color-canvas-subtle: rgba(255, 255, 255, 0.03);
+	--color-canvas-inset: rgba(255, 255, 255, 0.035);
+	--color-canvas-overlay: rgba(30, 32, 40, 0.94);
+	--color-border-default: rgba(221, 232, 226, 0.17);
+	--color-border-muted: rgba(221, 232, 226, 0.11);
+	--color-neutral-muted: rgba(221, 232, 226, 0.08);
+	--color-fg-default: #dde8e2;
+	--color-fg-muted: #a3aea8;
+	--color-fg-subtle: #8e9b95;
+	--color-accent-fg: #9ed1c0;
+	--color-accent-emphasis: #b6dfd2;
+	--color-btn-text: #dde8e2;
+	--color-btn-bg: rgba(255, 255, 255, 0.055);
+	--color-btn-border: rgba(221, 232, 226, 0.16);
+	--color-btn-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+	--color-btn-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+	--color-btn-hover-bg: rgba(255, 255, 255, 0.09);
+	--color-btn-hover-border: rgba(221, 232, 226, 0.24);
+	--color-btn-active-bg: rgba(255, 255, 255, 0.12);
+	--color-btn-active-border: rgba(221, 232, 226, 0.28);
+	--color-btn-selected-bg: rgba(255, 255, 255, 0.1);
+	--color-btn-primary-text: #102c25;
+	--color-btn-primary-bg: #9ed1c0;
+	--color-btn-primary-border: rgba(221, 255, 244, 0.22);
+	--color-btn-primary-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+	--color-btn-primary-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+	--color-btn-primary-hover-bg: #b1dfcf;
+	--color-btn-primary-hover-border: rgba(221, 255, 244, 0.34);
+	--color-btn-primary-selected-bg: #8cc4b2;
+	--color-btn-primary-disabled-text: rgba(16, 44, 37, 0.56);
+	--color-btn-primary-disabled-bg: rgba(158, 209, 192, 0.4);
+	--color-btn-primary-disabled-border: rgba(221, 255, 244, 0.1);
+	--color-social-reaction-bg-hover: rgba(255, 255, 255, 0.07);
+	--color-social-reaction-bg-reacted-hover: rgba(158, 209, 192, 0.17);
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) {
+	border: 1px solid var(--color-border-default) !important;
+	border-radius: 12px !important;
+	background: var(--color-canvas-default) !important;
+	overflow: hidden;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-tabs {
+	border-bottom-color: var(--color-border-muted) !important;
+	background: var(--color-canvas-subtle) !important;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-main {
+	margin: 10px;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea {
+	border-color: var(--color-border-default) !important;
+	border-radius: 9px 9px 0 0 !important;
+	background: var(--color-canvas-inset) !important;
+	color: var(--color-fg-default) !important;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea-extras {
+	border-color: var(--color-border-default) !important;
+	border-radius: 0 0 9px 9px !important;
+	background: var(--color-canvas-inset) !important;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea:focus {
+	border-color: var(--color-accent-fg) !important;
+	outline: none;
+	box-shadow: 0 0 0 2px rgba(158, 209, 192, 0.16);
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-bottom {
+	margin: 8px 10px 10px;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-buttons .btn-primary {
+	padding: 0.45rem 1.15rem !important;
+	border-radius: 9999px !important;
+	font-weight: 600 !important;
+}
