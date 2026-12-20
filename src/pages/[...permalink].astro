@@ -20,6 +20,7 @@ import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { discoverArticles } from "@utils/article-discovery";
 import { resolveAsset } from "@utils/asset-utils";
+import { getGiscusThreadTerm } from "@utils/comment-utils";
 import { getPublishedInstant, getUpdatedInstant } from "@utils/content-date";
 import {
 	getSeriesCatalog,
@@ -353,7 +354,7 @@ const jsonLd = {
 
     <CommentSection
         context={{
-            key: `post:${entry.id}`,
+            key: getGiscusThreadTerm(canonicalPostUrl),
             path: canonicalPostUrl,
             title: entry.data.title,
             language: entry.data.lang || siteConfig.lang,

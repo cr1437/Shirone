@@ -57,7 +57,7 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 		/** 分类 ID，从 giscus.app 配置生成器获取（必填） */
 		categoryId: "DIC_kwDOU_bqw84DN5I8",
 		/** 页面 ↔ Discussion 映射：pathname（默认）/ url / title / og:title / specific / number */
-		mapping: "pathname",
+		mapping: "specific",
 		/** 严格标题匹配（SHA-1 校验），避免 GitHub 模糊搜索误配相似标题 */
 		strict: false,
 		/** 是否显示主贴表情反应 */
