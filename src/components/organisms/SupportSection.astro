@@ -46,7 +46,6 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 <section class="support-page" aria-labelledby="support-hero-title">
 	<div class="support-hero">
 		<Card color="var(--card-bg)" radius="l" class="relative overflow-hidden p-6 md:p-8">
-			<div class="support-hero__backdrop" aria-hidden="true"></div>
 			<div class="support-hero__content">
 				<div class="support-hero__badge" aria-hidden="true">
 					<Icon name="material-symbols:favorite-rounded" />
@@ -196,19 +195,7 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 		width: 100%;
 	}
 
-	.support-hero__backdrop {
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		background:
-			radial-gradient(circle at 10% 22%, color-mix(in oklab, var(--primary) 28%, transparent) 0%, transparent 40%),
-			radial-gradient(circle at 90% 12%, color-mix(in oklab, var(--tertiary) 24%, transparent) 0%, transparent 36%),
-			linear-gradient(135deg, color-mix(in oklab, var(--primary) 9%, transparent), transparent 58%);
-	}
-
 	.support-hero__content {
-		position: relative;
-		z-index: 1;
 		display: flex;
 		align-items: center;
 		gap: var(--m3e-space-5);
@@ -220,15 +207,10 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 		place-items: center;
 		width: 4.5rem;
 		height: 4.5rem;
-		border: 1px solid color-mix(in oklab, var(--primary) 32%, transparent);
-		border-radius: var(--shape-corner-xl);
-		background: linear-gradient(
-			145deg,
-			color-mix(in oklab, var(--primary) 32%, transparent),
-			color-mix(in oklab, var(--tertiary) 20%, transparent)
-		);
-		box-shadow: 0 8px 24px color-mix(in oklab, var(--primary) 16%, transparent);
-		color: var(--primary);
+		border: 1px solid color-mix(in oklab, var(--primary) 24%, transparent);
+		border-radius: var(--shape-corner-l);
+		background: var(--primary-container);
+		color: var(--on-primary-container);
 	}
 
 	.support-hero__badge :global(svg) {
@@ -498,15 +480,9 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 		flex-direction: column;
 		gap: var(--m3e-space-3);
 		padding: var(--m3e-space-4);
-		border: 1px solid color-mix(in oklab, var(--payment-color) 24%, var(--outline-variant));
-		border-radius: var(--shape-corner-xl);
-		background: linear-gradient(
-			160deg,
-			color-mix(in oklab, var(--payment-color) 11%, transparent) 0%,
-			color-mix(in oklab, var(--on-surface) 3%, transparent) 50%,
-			transparent 100%
-		);
-		box-shadow: inset 0 1px 0 color-mix(in oklab, #ffffff 20%, transparent);
+		border: 1px solid color-mix(in oklab, var(--outline-variant) 58%, transparent);
+		border-radius: var(--shape-corner-l);
+		background: color-mix(in oklab, var(--on-surface) 4%, transparent);
 	}
 
 	.payment-card--wechat {
@@ -557,9 +533,8 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 		overflow: hidden;
 		border-radius: var(--shape-corner-l);
 		background: #ffffff;
-		box-shadow:
-			0 10px 24px rgba(0, 0, 0, 0.12),
-			0 0 0 1px color-mix(in oklab, var(--outline-variant) 45%, transparent);
+		border: 1px solid var(--outline-variant);
+		box-shadow: var(--m3e-elevation-1);
 	}
 
 	.payment-card__qr img {

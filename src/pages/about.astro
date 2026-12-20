@@ -67,13 +67,9 @@ const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
         gap: var(--m3e-space-4);
         margin-top: var(--m3e-space-6);
         padding: var(--m3e-space-4) var(--m3e-space-5);
-        border: 1px solid color-mix(in oklab, var(--primary) 26%, var(--outline-variant));
+        border: 1px solid color-mix(in oklab, var(--outline-variant) 58%, transparent);
         border-radius: var(--shape-corner-l);
-        background: linear-gradient(
-            120deg,
-            color-mix(in oklab, var(--primary) 12%, transparent),
-            color-mix(in oklab, var(--tertiary) 8%, transparent)
-        );
+        background: color-mix(in oklab, var(--on-surface) 4%, transparent);
     }
 
     .about-support__copy {
@@ -91,8 +87,8 @@ const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
         width: 2.5rem;
         height: 2.5rem;
         border-radius: var(--shape-corner-m);
-        background: color-mix(in oklab, var(--primary) 16%, transparent);
-        color: var(--primary);
+        background: var(--primary-container);
+        color: var(--on-primary-container);
     }
 
     .about-support__icon :global(svg) {
@@ -120,24 +116,22 @@ const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
         align-items: center;
         justify-content: center;
         gap: 0.45rem;
-        padding: 0.65rem 1.15rem;
-        border-radius: var(--shape-corner-full);
-        background: color-mix(in oklab, var(--primary) 88%, transparent);
-        box-shadow: 0 2px 8px color-mix(in oklab, var(--primary) 20%, transparent);
+        padding: 0.6rem 1.15rem;
+        border-radius: var(--shape-corner-m);
+        background: color-mix(in oklab, var(--primary) 82%, transparent);
+        box-shadow: var(--m3e-elevation-1);
         color: var(--on-primary);
         font: var(--m3e-type-label-large);
         font-weight: 700;
         text-decoration: none;
         transition:
-            transform var(--m3e-duration-short) var(--m3e-easing-standard),
             background-color var(--m3e-duration-short) var(--m3e-easing-standard),
             box-shadow var(--m3e-duration-short) var(--m3e-easing-standard);
     }
 
     .about-support__action:hover {
-        background: color-mix(in oklab, var(--primary) 96%, transparent);
-        box-shadow: 0 4px 14px color-mix(in oklab, var(--primary) 26%, transparent);
-        transform: translateY(-1px);
+        background: color-mix(in oklab, var(--primary) 92%, transparent);
+        box-shadow: var(--m3e-elevation-2);
     }
 
     .about-support__action:focus-visible {
