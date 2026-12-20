@@ -32,7 +32,7 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 	/** 全局评论总开关：false 时完全不加载评论脚本与 DOM */
 	enable: true,
 	/** 评论提供商类型："none" | "twikoo" | "giscus" */
-	provider: "none",
+	provider: "giscus",
 	/** 是否开启视口懒加载：滚动进入视口才动态加载评论组件（推荐 true） */
 	lazy: true,
 	/** Twikoo 专有配置 */
@@ -49,13 +49,13 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 	/** Giscus 专有配置（基于 GitHub Discussions，评论数据存储在公开仓库中） */
 	giscus: {
 		/** 公开仓库，格式 "owner/repo"（必填） */
-		repo: "",
+		repo: "cr1437/Shirone",
 		/** 仓库 ID，从 giscus.app 配置生成器获取（必填） */
-		repoId: "",
+		repoId: "R_kgDOU_bqww",
 		/** Discussion 分类名，如 "Announcements"；留空表示不限制分类搜索范围 */
 		category: "Announcements",
 		/** 分类 ID，从 giscus.app 配置生成器获取（必填） */
-		categoryId: "",
+		categoryId: "DIC_kwDOU_bqw84DN5I8",
 		/** 页面 ↔ Discussion 映射：pathname（默认）/ url / title / og:title / specific / number */
 		mapping: "pathname",
 		/** 严格标题匹配（SHA-1 校验），避免 GitHub 模糊搜索误配相似标题 */
