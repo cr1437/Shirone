@@ -293,6 +293,28 @@ function permalinkOf(post) {
 	return `posts/${post.dir}`;
 }
 
+/** 复制原文章目录里的本地图片/附件到英文译文目录，保持 Markdown 里的相对路径可用。 */
+async function copyPostAssets(sourceDir, targetDir) {
+	const sourceAbs = path.join(POSTS_DIR, sourceDir);
+	const targetAbs = path.join(POSTS_DIR, targetDir);
+	let entries = [];
+	try {
+		entries = await fs.readdir(sourceAbs, { withFileTypes: true });
+	} catch {
+		return 0;
+	}
+	let copied = 0;
+	for (const entry of entries) {
+		if (entry.name === "index.md") continue;
+		await fs.cp(path.join(sourceAbs, entry.name), path.join(targetAbs, entry.name), {
+			recursive: true,
+			force: true,
+		});
+		copied += 1;
+	}
+	return copied;
+}
+
 async function translatePost(zhPost, posts) {
 	const fm = zhPost.data;
 	const permalink = permalinkOf(zhPost);
@@ -358,8 +380,9 @@ async function translatePost(zhPost, posts) {
 
 	await fs.mkdir(path.dirname(targetFile), { recursive: true });
 	await fs.writeFile(targetFile, content, "utf8");
-	log(`已写入 ${path.relative(ROOT, targetFile)}`);
-	return { slug: zhPost.dir, written: true };
+	const copiedAssets = await copyPostAssets(zhPost.dir, targetDir);
+	log(`已写入 ${path.relative(ROOT, targetFile)}${copiedAssets ? `（同时复制 ${copiedAssets} 项本地资源）` : ""}`);
+	return { slug: zhPost.dir, written: true, copiedAssets };
 }
 
 async function main() {
