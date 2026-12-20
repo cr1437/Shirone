@@ -74,7 +74,7 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 		/** 评论语言："auto"（跟随站点）| giscus 语言码（如 "zh-CN"、"en"） */
 		lang: "auto",
 		/** giscus client.js 地址；自托管 giscus 时替换为自有地址 */
-		scriptUrl: "https://giscus.app/client.js",
+		scriptUrl: "/giscus/client.js",
 	},
 });
 

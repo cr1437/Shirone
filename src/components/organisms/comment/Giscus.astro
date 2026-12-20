@@ -185,9 +185,9 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 		return document.documentElement.classList.contains("dark");
 	}
 
-	function scriptOrigin(scriptUrl: string): string {
+	function iframeOrigin(iframe: HTMLIFrameElement): string {
 		try {
-			return new URL(scriptUrl).origin;
+			return new URL(iframe.src).origin;
 		} catch {
 			return "https://giscus.app";
 		}
@@ -226,23 +226,61 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 			const term = wrapper.dataset.giscusTerm;
 			if (term) attributes.term = term;
 
-			const script = document.createElement("script");
-			script.src = scriptUrl;
-			script.crossOrigin = "anonymous";
-			script.async = true;
-			script.dataset.repo = attributes.repo;
-			script.dataset.repoId = attributes.repoId;
-			if (attributes.category) script.dataset.category = attributes.category;
-			script.dataset.categoryId = attributes.categoryId;
-			script.dataset.mapping = attributes.mapping;
-			if (attributes.term) script.dataset.term = attributes.term;
-			script.dataset.strict = attributes.strict;
-			script.dataset.reactionsEnabled = attributes.reactions;
-			script.dataset.emitMetadata = attributes.emitMetadata;
-			script.dataset.inputPosition = attributes.inputPosition;
-			script.dataset.theme = currentIsDark() ? attributes.themeDark : attributes.themeLight;
-			script.dataset.lang = attributes.lang;
-			wrapper.appendChild(script);
+			const createScript = (attempt: number) => {
+				if (!wrapper.isConnected) return;
+				if (wrapper.querySelector(":scope > .giscus")) {
+					wrapper.dataset.giscusLoaded = "true";
+					return;
+				}
+
+				const script = document.createElement("script");
+				script.src = scriptUrl;
+				script.crossOrigin = "anonymous";
+				script.async = true;
+				script.dataset.repo = attributes.repo;
+				script.dataset.repoId = attributes.repoId;
+				if (attributes.category) script.dataset.category = attributes.category;
+				script.dataset.categoryId = attributes.categoryId;
+				script.dataset.mapping = attributes.mapping;
+				if (attributes.term) script.dataset.term = attributes.term;
+				script.dataset.strict = attributes.strict;
+				script.dataset.reactionsEnabled = attributes.reactions;
+				script.dataset.emitMetadata = attributes.emitMetadata;
+				script.dataset.inputPosition = attributes.inputPosition;
+				script.dataset.theme = currentIsDark() ? attributes.themeDark : attributes.themeLight;
+				script.dataset.lang = attributes.lang;
+
+				let settled = false;
+				let watchdog = 0;
+				const retry = () => {
+					if (settled) return;
+					settled = true;
+					window.clearTimeout(watchdog);
+					script.remove();
+					if (!wrapper.isConnected) return;
+					// 外部资源偶尔超时或失败时自动退避重试，骨架屏不会无限卡住。
+					const delay = Math.min(1000 * 2 ** attempt, 8000);
+					window.setTimeout(() => {
+						if (wrapper.isConnected && !wrapper.querySelector(".giscus")) {
+							createScript(attempt + 1);
+						}
+					}, delay);
+				};
+				script.addEventListener("load", () => {
+					if (settled) return;
+					if (wrapper.querySelector(".giscus")) {
+						settled = true;
+						window.clearTimeout(watchdog);
+						wrapper.dataset.giscusLoaded = "true";
+					} else {
+						retry();
+					}
+				});
+				script.addEventListener("error", retry);
+				watchdog = window.setTimeout(retry, 12000);
+				wrapper.appendChild(script);
+			};
+			createScript(0);
 		};
 
 		if (isLazy && "IntersectionObserver" in window) {
@@ -275,7 +313,7 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 		const isDark = detail?.isDark ?? currentIsDark();
 		const iframe = wrapper.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
 		if (!iframe?.contentWindow) return;
-		const origin = scriptOrigin(wrapper.dataset.giscusScriptUrl ?? "");
+		const origin = iframeOrigin(iframe);
 		const theme = isDark
 			? (wrapper.dataset.giscusThemeDark ?? "dark")
 			: (wrapper.dataset.giscusThemeLight ?? "light");
