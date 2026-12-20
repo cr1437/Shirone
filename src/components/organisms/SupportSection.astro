@@ -1,0 +1,644 @@
+---
+import Card from "@components/atoms/display/Card.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import { supporters } from "@/data/supporters";
+
+const benefits = [
+	{
+		title: i18n(I18nKey.supportBenefitAppTitle),
+		description: i18n(I18nKey.supportBenefitAppDesc),
+		icon: "material-symbols:phone-android-outline-rounded",
+		tone: "app",
+	},
+	{
+		title: i18n(I18nKey.supportBenefitBlogTitle),
+		description: i18n(I18nKey.supportBenefitBlogDesc),
+		icon: "material-symbols:public",
+		tone: "blog",
+	},
+];
+
+const paymentMethods = [
+	{
+		title: i18n(I18nKey.supportWechat),
+		icon: "fa7-brands:weixin",
+		image: "/images/support/wechat-pay.webp",
+		width: 1263,
+		height: 1719,
+		tone: "wechat",
+	},
+	{
+		title: i18n(I18nKey.supportAlipay),
+		icon: "fa7-brands:alipay",
+		image: "/images/support/alipay-pay.jpg",
+		width: 1170,
+		height: 1755,
+		tone: "alipay",
+	},
+];
+
+const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
+---
+
+<section class="support-page" aria-labelledby="support-hero-title">
+	<div class="support-hero">
+		<Card color="var(--card-bg)" radius="l" class="relative overflow-hidden p-6 md:p-8">
+			<div class="support-hero__backdrop" aria-hidden="true"></div>
+			<div class="support-hero__content">
+				<div class="support-hero__badge" aria-hidden="true">
+					<Icon name="material-symbols:favorite-rounded" />
+				</div>
+				<div class="support-hero__text">
+					<h1 id="support-hero-title" class="support-hero__title">
+						{i18n(I18nKey.supportHeroTitle)}
+					</h1>
+					<p class="support-hero__subtitle">{i18n(I18nKey.supportSubtitle)}</p>
+				</div>
+			</div>
+		</Card>
+	</div>
+
+	<div class="support-grid">
+		<div class="support-grid__benefits">
+			<Card color="var(--card-bg)" radius="l" class="h-full p-6">
+				<div class="support-heading">
+					<span class="support-heading__icon" aria-hidden="true">
+						<Icon name="material-symbols:redeem-rounded" />
+					</span>
+					<h2 class="support-heading__title">{i18n(I18nKey.supportBenefitsTitle)}</h2>
+				</div>
+				<div class="support-benefits">
+					{benefits.map((benefit) => (
+						<article class:list={["support-benefit", `support-benefit--${benefit.tone}`]}>
+							<span class="support-benefit__icon" aria-hidden="true">
+								<Icon name={benefit.icon} />
+							</span>
+							<div class="support-benefit__body">
+								<h3 class="support-benefit__title">{benefit.title}</h3>
+								<p class="support-benefit__description">{benefit.description}</p>
+							</div>
+						</article>
+					))}
+				</div>
+			</Card>
+		</div>
+
+		<div class="support-grid__list">
+			<Card color="var(--card-bg)" radius="l" class="h-full p-6">
+				<div class="support-heading">
+					<span class="support-heading__icon support-heading__icon--heart" aria-hidden="true">
+						<Icon name="material-symbols:favorite-rounded" />
+					</span>
+					<h2 class="support-heading__title">{i18n(I18nKey.supportListTitle)}</h2>
+				</div>
+
+				{supporters.length > 0 ? (
+					<ul class="support-list">
+						{supporters.map((supporter) => {
+							const external = supporter.url ? isExternalLink(supporter.url) : false;
+							const href = supporter.url
+								? external
+									? supporter.url
+									: url(supporter.url)
+								: undefined;
+							return (
+								<li class="support-list__item">
+									<span class="support-list__heart" aria-hidden="true">
+										<Icon name="material-symbols:favorite-rounded" />
+									</span>
+									<div class="support-list__body">
+										{href ? (
+											<a
+												class="support-list__name support-list__name--link"
+												href={href}
+												target={external ? "_blank" : undefined}
+												rel={external ? "noopener noreferrer" : undefined}
+											>
+												{supporter.name}
+											</a>
+										) : (
+											<span class="support-list__name">{supporter.name}</span>
+										)}
+										{supporter.note && (
+											<p class="support-list__note">{supporter.note}</p>
+										)}
+									</div>
+								</li>
+							);
+						})}
+					</ul>
+				) : (
+					<div class="support-list__empty">
+						<span class="support-list__empty-icon" aria-hidden="true">
+							<Icon name="material-symbols:auto-awesome-rounded" />
+						</span>
+						<p>{i18n(I18nKey.supportListEmpty)}</p>
+					</div>
+				)}
+
+				<p class="support-list__hint">
+					<Icon name="material-symbols:mail-outline-rounded" aria-hidden="true" />
+					<span>{i18n(I18nKey.supportListHowTo)}</span>
+				</p>
+			</Card>
+		</div>
+	</div>
+
+	<div class="support-payments">
+		<Card color="var(--card-bg)" radius="l" class="p-6 md:p-8">
+			<div class="support-heading support-payments__heading">
+				<span class="support-heading__icon" aria-hidden="true">
+					<Icon name="material-symbols:qr-code-2-rounded" />
+				</span>
+				<h2 class="support-heading__title">{i18n(I18nKey.supportMethodsTitle)}</h2>
+			</div>
+			<p class="support-payments__lead">{i18n(I18nKey.supportMethodsDesc)}</p>
+
+			<div class="support-payments__grid">
+				{paymentMethods.map((method) => (
+					<article class:list={["payment-card", `payment-card--${method.tone}`]}>
+						<div class="payment-card__header">
+							<span class="payment-card__brand" aria-hidden="true">
+								<Icon name={method.icon} />
+							</span>
+							<h3 class="payment-card__title">{method.title}</h3>
+						</div>
+						<div class="payment-card__qr">
+							<img
+								src={url(method.image)}
+								alt={method.title}
+								width={method.width}
+								height={method.height}
+								loading="lazy"
+								decoding="async"
+							/>
+						</div>
+					</article>
+				))}
+			</div>
+
+			<p class="support-payments__note">
+				<Icon name="material-symbols:info-outline-rounded" aria-hidden="true" />
+				<span>{i18n(I18nKey.supportVoluntary)}</span>
+			</p>
+		</Card>
+	</div>
+</section>
+
+<style>
+	.support-page {
+		display: flex;
+		flex-direction: column;
+		gap: var(--m3e-space-5);
+		width: 100%;
+	}
+
+	.support-hero__backdrop {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background:
+			radial-gradient(circle at 10% 22%, color-mix(in oklab, var(--primary) 28%, transparent) 0%, transparent 40%),
+			radial-gradient(circle at 90% 12%, color-mix(in oklab, var(--tertiary) 24%, transparent) 0%, transparent 36%),
+			linear-gradient(135deg, color-mix(in oklab, var(--primary) 9%, transparent), transparent 58%);
+	}
+
+	.support-hero__content {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		gap: var(--m3e-space-5);
+	}
+
+	.support-hero__badge {
+		display: grid;
+		flex: 0 0 auto;
+		place-items: center;
+		width: 4.5rem;
+		height: 4.5rem;
+		border: 1px solid color-mix(in oklab, var(--primary) 32%, transparent);
+		border-radius: var(--shape-corner-xl);
+		background: linear-gradient(
+			145deg,
+			color-mix(in oklab, var(--primary) 32%, transparent),
+			color-mix(in oklab, var(--tertiary) 20%, transparent)
+		);
+		box-shadow: 0 8px 24px color-mix(in oklab, var(--primary) 16%, transparent);
+		color: var(--primary);
+	}
+
+	.support-hero__badge :global(svg) {
+		width: 2.35rem;
+		height: 2.35rem;
+	}
+
+	.support-hero__text {
+		min-width: 0;
+	}
+
+	.support-hero__title {
+		margin: 0;
+		color: var(--on-surface);
+		font: var(--m3e-type-headline-medium);
+		font-weight: 700;
+		letter-spacing: -0.01em;
+	}
+
+	.support-hero__subtitle {
+		max-width: 42rem;
+		margin: var(--m3e-space-2) 0 0;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-large);
+		line-height: 1.7;
+	}
+
+	.support-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+		gap: var(--m3e-space-5);
+		align-items: stretch;
+	}
+
+	.support-heading {
+		display: flex;
+		align-items: center;
+		gap: var(--m3e-space-3);
+		margin-bottom: var(--m3e-space-5);
+	}
+
+	.support-heading__icon {
+		display: grid;
+		flex: 0 0 auto;
+		place-items: center;
+		width: 2.35rem;
+		height: 2.35rem;
+		border-radius: var(--shape-corner-m);
+		background: color-mix(in oklab, var(--primary) 15%, transparent);
+		color: var(--primary);
+	}
+
+	.support-heading__icon--heart {
+		background: color-mix(in oklab, var(--tertiary) 16%, transparent);
+		color: var(--tertiary);
+	}
+
+	.support-heading__icon :global(svg) {
+		width: 1.4rem;
+		height: 1.4rem;
+	}
+
+	.support-heading__title {
+		margin: 0;
+		color: var(--on-surface);
+		font: var(--m3e-type-title-large);
+		font-weight: 700;
+		line-height: 1.3;
+	}
+
+	.support-benefits {
+		display: grid;
+		gap: var(--m3e-space-3);
+	}
+
+	.support-benefit {
+		display: flex;
+		gap: var(--m3e-space-4);
+		padding: var(--m3e-space-4);
+		border: 1px solid color-mix(in oklab, var(--outline-variant) 58%, transparent);
+		border-radius: var(--shape-corner-l);
+		background: color-mix(in oklab, var(--on-surface) 4%, transparent);
+	}
+
+	.support-benefit__icon {
+		display: grid;
+		flex: 0 0 auto;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border-radius: var(--shape-corner-m);
+	}
+
+	.support-benefit--app .support-benefit__icon {
+		background: color-mix(in oklab, var(--primary) 16%, transparent);
+		color: var(--primary);
+	}
+
+	.support-benefit--blog .support-benefit__icon {
+		background: color-mix(in oklab, var(--tertiary) 16%, transparent);
+		color: var(--tertiary);
+	}
+
+	.support-benefit__icon :global(svg) {
+		width: 1.55rem;
+		height: 1.55rem;
+	}
+
+	.support-benefit__body {
+		min-width: 0;
+	}
+
+	.support-benefit__title {
+		margin: 0 0 var(--m3e-space-1);
+		color: var(--on-surface);
+		font: var(--m3e-type-title-medium);
+		font-weight: 700;
+	}
+
+	.support-benefit__description {
+		margin: 0;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-medium);
+		line-height: 1.7;
+	}
+
+	.support-list {
+		display: grid;
+		gap: var(--m3e-space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.support-list__item {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--m3e-space-3);
+		padding: var(--m3e-space-3) var(--m3e-space-4);
+		border: 1px solid color-mix(in oklab, var(--outline-variant) 55%, transparent);
+		border-radius: var(--shape-corner-l);
+		background: color-mix(in oklab, var(--on-surface) 4%, transparent);
+	}
+
+	.support-list__heart {
+		display: grid;
+		flex: 0 0 auto;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: var(--shape-corner-full);
+		background: color-mix(in oklab, var(--tertiary) 16%, transparent);
+		color: var(--tertiary);
+	}
+
+	.support-list__heart :global(svg) {
+		width: 1.05rem;
+		height: 1.05rem;
+	}
+
+	.support-list__body {
+		min-width: 0;
+	}
+
+	.support-list__name {
+		display: inline-block;
+		color: var(--on-surface);
+		font: var(--m3e-type-title-medium);
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.support-list__name--link {
+		text-decoration-color: color-mix(in oklab, var(--primary) 55%, transparent);
+		text-underline-offset: 0.2em;
+	}
+
+	.support-list__name--link:hover {
+		color: var(--primary);
+	}
+
+	.support-list__note {
+		margin: var(--m3e-space-1) 0 0;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-medium);
+		line-height: 1.6;
+	}
+
+	.support-list__empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--m3e-space-3);
+		min-height: 10rem;
+		padding: var(--m3e-space-5) var(--m3e-space-4);
+		border: 1px dashed color-mix(in oklab, var(--outline) 48%, transparent);
+		border-radius: var(--shape-corner-l);
+		background: color-mix(in oklab, var(--primary) 5%, transparent);
+		text-align: center;
+	}
+
+	.support-list__empty-icon {
+		display: grid;
+		place-items: center;
+		width: 3rem;
+		height: 3rem;
+		border-radius: var(--shape-corner-full);
+		background: color-mix(in oklab, var(--tertiary) 16%, transparent);
+		color: var(--tertiary);
+	}
+
+	.support-list__empty-icon :global(svg) {
+		width: 1.5rem;
+		height: 1.5rem;
+	}
+
+	.support-list__empty p {
+		max-width: 26rem;
+		margin: 0;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-medium);
+		line-height: 1.7;
+	}
+
+	.support-list__hint {
+		display: flex;
+		gap: var(--m3e-space-2);
+		margin: var(--m3e-space-4) 0 0;
+		padding-top: var(--m3e-space-4);
+		border-top: 1px solid color-mix(in oklab, var(--outline-variant) 45%, transparent);
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-small);
+		line-height: 1.7;
+	}
+
+	.support-list__hint :global(svg) {
+		flex: 0 0 auto;
+		width: 1rem;
+		height: 1rem;
+		margin-top: 0.2rem;
+		color: var(--primary);
+	}
+
+	.support-payments__heading {
+		margin-bottom: var(--m3e-space-2);
+	}
+
+	.support-payments__lead {
+		margin: 0 0 var(--m3e-space-5);
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-medium);
+		line-height: 1.7;
+	}
+
+	.support-payments__grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--m3e-space-5);
+		max-width: 42rem;
+		margin-inline: auto;
+	}
+
+	.payment-card {
+		--payment-color: var(--primary);
+		display: flex;
+		flex-direction: column;
+		gap: var(--m3e-space-3);
+		padding: var(--m3e-space-4);
+		border: 1px solid color-mix(in oklab, var(--payment-color) 24%, var(--outline-variant));
+		border-radius: var(--shape-corner-xl);
+		background: linear-gradient(
+			160deg,
+			color-mix(in oklab, var(--payment-color) 11%, transparent) 0%,
+			color-mix(in oklab, var(--on-surface) 3%, transparent) 50%,
+			transparent 100%
+		);
+		box-shadow: inset 0 1px 0 color-mix(in oklab, #ffffff 20%, transparent);
+	}
+
+	.payment-card--wechat {
+		--payment-color: #16a35a;
+	}
+
+	.payment-card--alipay {
+		--payment-color: #1677ff;
+	}
+
+	.payment-card__header {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--m3e-space-2);
+		min-height: 2.5rem;
+	}
+
+	.payment-card__brand {
+		display: grid;
+		flex: 0 0 auto;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: var(--shape-corner-m);
+		background: color-mix(in oklab, var(--payment-color) 16%, transparent);
+		color: var(--payment-color);
+	}
+
+	.payment-card__brand :global(svg) {
+		width: 1.45rem;
+		height: 1.45rem;
+	}
+
+	.payment-card__title {
+		margin: 0;
+		color: var(--on-surface);
+		font: var(--m3e-type-title-medium);
+		font-weight: 700;
+	}
+
+	.payment-card__qr {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		aspect-ratio: 3 / 4;
+		overflow: hidden;
+		border-radius: var(--shape-corner-l);
+		background: #ffffff;
+		box-shadow:
+			0 10px 24px rgba(0, 0, 0, 0.12),
+			0 0 0 1px color-mix(in oklab, var(--outline-variant) 45%, transparent);
+	}
+
+	.payment-card__qr img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+	.support-payments__note {
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		gap: var(--m3e-space-2);
+		max-width: 42rem;
+		margin: var(--m3e-space-5) auto 0;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-small);
+		line-height: 1.7;
+	}
+
+	.support-payments__note :global(svg) {
+		flex: 0 0 auto;
+		width: 1.05rem;
+		height: 1.05rem;
+		margin-top: 0.15rem;
+		color: var(--primary);
+	}
+
+	@media (max-width: 860px) {
+		.support-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.support-page {
+			gap: var(--m3e-space-4);
+		}
+
+		.support-hero__content {
+			align-items: flex-start;
+			gap: var(--m3e-space-4);
+		}
+
+		.support-hero__badge {
+			width: 3.5rem;
+			height: 3.5rem;
+			border-radius: var(--shape-corner-l);
+		}
+
+		.support-hero__badge :global(svg) {
+			width: 1.85rem;
+			height: 1.85rem;
+		}
+
+		.support-hero__title {
+			font-size: 1.5rem;
+			line-height: 2rem;
+		}
+
+		.support-benefit {
+			gap: var(--m3e-space-3);
+			padding: var(--m3e-space-3);
+		}
+
+		.support-benefit__icon {
+			width: 2.5rem;
+			height: 2.5rem;
+		}
+
+		.support-payments__grid {
+			grid-template-columns: minmax(0, 1fr);
+			max-width: 20rem;
+			gap: var(--m3e-space-4);
+		}
+
+		.support-payments__note {
+			justify-content: flex-start;
+		}
+	}
+</style>

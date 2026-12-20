@@ -345,5 +345,25 @@ enum I18nKey {
 	surfaceStyle = "surfaceStyle",
 	surfaceStyleMd3 = "surfaceStyleMd3",
 	surfaceStyleGlass = "surfaceStyleGlass",
+
+	// Support & thanks
+	support = "support",
+	supportTitle = "supportTitle",
+	supportSubtitle = "supportSubtitle",
+	supportHeroTitle = "supportHeroTitle",
+	supportBenefitsTitle = "supportBenefitsTitle",
+	supportBenefitAppTitle = "supportBenefitAppTitle",
+	supportBenefitAppDesc = "supportBenefitAppDesc",
+	supportBenefitBlogTitle = "supportBenefitBlogTitle",
+	supportBenefitBlogDesc = "supportBenefitBlogDesc",
+	supportMethodsTitle = "supportMethodsTitle",
+	supportMethodsDesc = "supportMethodsDesc",
+	supportWechat = "supportWechat",
+	supportAlipay = "supportAlipay",
+	supportListTitle = "supportListTitle",
+	supportListEmpty = "supportListEmpty",
+	supportListHowTo = "supportListHowTo",
+	supportVoluntary = "supportVoluntary",
+	supportAboutCta = "supportAboutCta",
 }
 export default I18nKey;

@@ -59,6 +59,15 @@ if (typeof avatarAsset !== "string") {
 	avatarWidth = avatarAsset.width;
 	avatarHeight = avatarAsset.height;
 }
+const profileLinks = config.links.map((item) => {
+	const external = /^(?:https?:|mailto:)/i.test(item.url);
+	return {
+		...item,
+		href: external ? item.url : url(item.url),
+		target: external ? "_blank" : undefined,
+		rel: external ? "me" : undefined,
+	};
+});
 ---
 <div class={className} style={style}>
 	<Card color="var(--card-bg)" radius="l" class="m3-profile p-3">
@@ -87,17 +96,17 @@ if (typeof avatarAsset !== "string") {
         <div class="m3-profile__accent"></div>
         <div class="m3-profile__bio">{config.bio}</div>
         <div class="m3-profile__links flex flex-wrap gap-2 justify-center mb-1">
-            {config.links.length > 1 && config.links.map(item =>
+            {profileLinks.length > 1 && profileLinks.map(item =>
                 <Tooltip label={item.name} placement="top" client:load>
-                    <IconButton href={item.url} target="_blank" rel="me" label={item.name}>
+                    <IconButton href={item.href} target={item.target} rel={item.rel} label={item.name}>
                         <Icon name={item.icon} class="text-[1.5rem]"></Icon>
                     </IconButton>
                 </Tooltip>
             )}
-            {config.links.length == 1 && <Button href={config.links[0].url} target="_blank" ariaLabel={config.links[0].name}
+            {profileLinks.length == 1 && <Button href={profileLinks[0].href} target={profileLinks[0].target} rel={profileLinks[0].rel} ariaLabel={profileLinks[0].name}
                                                  variant="text" size="small" class="!px-3 !font-bold !text-[var(--on-surface)]">
-                <Icon name={config.links[0].icon} class="text-[1.5rem]"></Icon>
-                {config.links[0].name}
+                <Icon name={profileLinks[0].icon} class="text-[1.5rem]"></Icon>
+                {profileLinks[0].name}
             </Button>}
         </div>
         {visitorCountEnabled && (

@@ -16,6 +16,7 @@ test("resolvePageKey handles root deployment", () => {
 		"friends",
 	);
 	assert.equal(resolvePageKey(new URL("https://example.com/games/")), "games");
+	assert.equal(resolvePageKey(new URL("https://example.com/support/")), "support");
 	assert.equal(
 		resolvePageKey(new URL("https://example.com/albums/AcgExample/")),
 		"albums",
@@ -53,6 +54,10 @@ test("resolvePageKey handles subpath deployment with base override", () => {
 	assert.equal(
 		resolvePageKey(new URL("https://example.com/Shirone/games/"), base),
 		"games",
+	);
+	assert.equal(
+		resolvePageKey(new URL("https://example.com/Shirone/support/"), base),
+		"support",
 	);
 	assert.equal(
 		resolvePageKey(

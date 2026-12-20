@@ -129,6 +129,12 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		icon: "material-symbols:info-outline-rounded",
 		pageKey: "about",
 	},
+	Support: {
+		name: i18n(I18nKey.support),
+		url: "/support/",
+		icon: "material-symbols:favorite-outline-rounded",
+		pageKey: "support",
+	},
 	Oshi: {
 		// 「动漫人物」入口：初音未来与井芹仁菜的角色页合集（名称按构建语言取字面量）
 		name: IS_EN_BUILD ? "Characters" : "动漫人物",
@@ -154,6 +160,7 @@ const defaultNavBarConfig: NavBarConfig = {
 		LinkPresets.Anime,
 		LinkPresets.Compass,
 		LinkPresets.Albums,
+		LinkPresets.Support,
 		{
 			name: i18n(I18nKey.more),
 			icon: "material-symbols:apps-rounded",

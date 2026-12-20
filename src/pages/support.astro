@@ -1,0 +1,13 @@
+---
+import SupportSection from "@components/organisms/SupportSection.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+
+const pageTitle = i18n(I18nKey.supportTitle);
+const pageDescription = i18n(I18nKey.supportSubtitle);
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription} page="support">
+	<SupportSection />
+</MainGridLayout>

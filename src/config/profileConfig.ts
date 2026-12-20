@@ -1,4 +1,6 @@
 import type { ProfileConfig } from "@/types/config";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { withUserConfig } from "../utils/config-overlay.ts";
 import { IS_EN_BUILD } from "../utils/build-locale.ts";
 
@@ -27,6 +29,11 @@ export const profileConfig: ProfileConfig = withUserConfig("profile", {
 			name: "Email",
 			icon: "material-symbols:mail-outline-rounded",
 			url: "mailto:churan1437@outlook.com",
+		},
+		{
+			name: i18n(I18nKey.support),
+			icon: "material-symbols:favorite-outline-rounded",
+			url: "/support/",
 		},
 	],
 	/** 资料卡访客统计（不蒜子）：关闭时零 DOM、零脚本请求 */

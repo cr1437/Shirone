@@ -3,10 +3,13 @@ import { getEntry, render } from "astro:content";
 import Card from "@components/atoms/display/Card.svelte";
 import Markdown from "@components/content/Markdown.astro";
 import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { getMarkdownStylesheetAssets } from "@utils/markdown-assets";
 import { IS_EN_BUILD } from "@utils/build-locale";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
 import { aboutConfig } from "@/config/aboutConfig";
 
 if (!aboutConfig.enable) {
@@ -35,6 +38,125 @@ const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
             <Markdown class="mt-2">
                 <Content />
             </Markdown>
+            <div class="about-support">
+                <div class="about-support__copy">
+                    <span class="about-support__icon" aria-hidden="true">
+                        <Icon name="material-symbols:favorite-rounded" />
+                    </span>
+                    <div>
+                        <h2 class="about-support__title">{i18n(I18nKey.supportTitle)}</h2>
+                        <p class="about-support__text">{i18n(I18nKey.supportAboutCta)}</p>
+                    </div>
+                </div>
+                <a class="about-support__action" href={url("/support/")}>
+                    <Icon name="material-symbols:volunteer-activism-rounded" aria-hidden="true" />
+                    <span>{i18n(I18nKey.support)}</span>
+                    <Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" />
+                </a>
+            </div>
         </Card>
     </div>
 </MainGridLayout>
+
+<style>
+    .about-support {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--m3e-space-4);
+        margin-top: var(--m3e-space-6);
+        padding: var(--m3e-space-4) var(--m3e-space-5);
+        border: 1px solid color-mix(in oklab, var(--primary) 26%, var(--outline-variant));
+        border-radius: var(--shape-corner-l);
+        background: linear-gradient(
+            120deg,
+            color-mix(in oklab, var(--primary) 12%, transparent),
+            color-mix(in oklab, var(--tertiary) 8%, transparent)
+        );
+    }
+
+    .about-support__copy {
+        display: flex;
+        flex: 1 1 16rem;
+        align-items: flex-start;
+        gap: var(--m3e-space-3);
+        min-width: 0;
+    }
+
+    .about-support__icon {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--shape-corner-m);
+        background: color-mix(in oklab, var(--primary) 16%, transparent);
+        color: var(--primary);
+    }
+
+    .about-support__icon :global(svg) {
+        width: 1.35rem;
+        height: 1.35rem;
+    }
+
+    .about-support__title {
+        margin: 0 0 var(--m3e-space-1);
+        color: var(--on-surface);
+        font: var(--m3e-type-title-medium);
+        font-weight: 700;
+    }
+
+    .about-support__text {
+        margin: 0;
+        color: var(--on-surface-variant);
+        font: var(--m3e-type-body-medium);
+        line-height: 1.7;
+    }
+
+    .about-support__action {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.65rem 1.15rem;
+        border-radius: var(--shape-corner-full);
+        background: color-mix(in oklab, var(--primary) 88%, transparent);
+        box-shadow: 0 2px 8px color-mix(in oklab, var(--primary) 20%, transparent);
+        color: var(--on-primary);
+        font: var(--m3e-type-label-large);
+        font-weight: 700;
+        text-decoration: none;
+        transition:
+            transform var(--m3e-duration-short) var(--m3e-easing-standard),
+            background-color var(--m3e-duration-short) var(--m3e-easing-standard),
+            box-shadow var(--m3e-duration-short) var(--m3e-easing-standard);
+    }
+
+    .about-support__action:hover {
+        background: color-mix(in oklab, var(--primary) 96%, transparent);
+        box-shadow: 0 4px 14px color-mix(in oklab, var(--primary) 26%, transparent);
+        transform: translateY(-1px);
+    }
+
+    .about-support__action:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
+    }
+
+    .about-support__action :global(svg) {
+        width: 1.15rem;
+        height: 1.15rem;
+    }
+
+    @media (max-width: 640px) {
+        .about-support {
+            padding: var(--m3e-space-4);
+        }
+
+        .about-support__action {
+            width: 100%;
+        }
+    }
+</style>

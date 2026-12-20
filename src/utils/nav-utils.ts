@@ -93,6 +93,7 @@ export function resolvePageKey(
 	if (pathname === "/series" || pathname.startsWith("/series/"))
 		return "series";
 	if (pathname === "/about") return "about";
+	if (pathname === "/support") return "support";
 	if (
 		pathname === "/characters" ||
 		pathname === "/miku" ||

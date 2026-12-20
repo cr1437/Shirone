@@ -41,6 +41,7 @@ export type SidebarPage =
 	| "timeline" // 时间线
 	| "albums" // 相册
 	| "about" // 关于
+	| "support" // 支持与致谢
 	| "categories" // 分类索引
 	| "tags" // 标签索引
 	| "series" // 系列索引
