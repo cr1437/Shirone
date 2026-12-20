@@ -165,7 +165,14 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 							</span>
 							<h3 class="payment-card__title">{method.title}</h3>
 						</div>
-						<div class="payment-card__qr">
+						<a
+							class="payment-card__qr"
+							href={url(method.image)}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label={method.title}
+							title={method.title}
+						>
 							<img
 								src={url(method.image)}
 								alt={method.title}
@@ -174,7 +181,7 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 								loading="lazy"
 								decoding="async"
 							/>
-						</div>
+						</a>
 					</article>
 				))}
 			</div>
@@ -528,6 +535,7 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		cursor: zoom-in;
 		width: 100%;
 		aspect-ratio: 3 / 4;
 		overflow: hidden;
@@ -535,6 +543,19 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 		background: #ffffff;
 		border: 1px solid var(--outline-variant);
 		box-shadow: var(--m3e-elevation-1);
+		transition:
+			border-color var(--m3e-duration-short) var(--m3e-easing-standard),
+			box-shadow var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.payment-card__qr:hover {
+		border-color: var(--primary);
+		box-shadow: var(--m3e-elevation-2);
+	}
+
+	.payment-card__qr:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 3px;
 	}
 
 	.payment-card__qr img {
@@ -542,6 +563,11 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
+		transition: transform var(--m3e-duration-medium) var(--m3e-easing-emphasized);
+	}
+
+	.payment-card__qr:hover img {
+		transform: scale(1.018);
 	}
 
 	.support-payments__note {
