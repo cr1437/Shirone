@@ -371,4 +371,5 @@ export const ja: Translation = {
 	[Key.supportListHowTo]: "支援後、メールまたは GitHub で表示したいニックネームをお知らせください。感謝リストに追加します。",
 	[Key.supportVoluntary]: "支援は完全に任意です。支援できる方もできない方も、ご訪問ありがとうございます。",
 	[Key.supportAboutCta]: "このサイトや Shizako がお役に立てたなら、ミルクティーをごちそういただけると嬉しいです。一つひとつの支援を大切にします。",
+	[Key.commonContacts]: "連絡先",
 };

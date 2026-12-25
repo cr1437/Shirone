@@ -374,4 +374,5 @@ export const es: Translation = {
 	[Key.supportListHowTo]: "Después de apoyar, envíame tu apodo por correo o GitHub y te añadiré a la lista de agradecimientos.",
 	[Key.supportVoluntary]: "Apoyar es completamente voluntario. Gracias por estar aquí, tanto si puedes apoyar como si no.",
 	[Key.supportAboutCta]: "Si este sitio o Shizako te han sido útiles, puedes invitarme a un té con leche. Agradezco de corazón cada muestra de apoyo.",
+	[Key.commonContacts]: "Contacto",
 };

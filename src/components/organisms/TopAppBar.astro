@@ -8,11 +8,12 @@
 import IconButton from "@components/atoms/action/IconButton.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { resolveImageAsset } from "@utils/asset-utils";
 import { languageSwitchHref } from "@utils/language-utils";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
 import { url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
-import { siteConfig } from "@/config";
+import { profileConfig, siteConfig } from "@/config";
 import { navBarConfig } from "@/config/navBarConfig";
 import DisplaySettings from "./DisplaySettings.svelte";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
@@ -21,6 +22,8 @@ import Search from "./Search.svelte";
 const className = Astro.props.class;
 const links = resolveNavBarLinks(navBarConfig.links);
 const currentPageKey = resolvePageKey(Astro.url);
+const avatarAsset = await resolveImageAsset(profileConfig.avatar ?? "");
+const avatarUrl = typeof avatarAsset === "string" ? avatarAsset : avatarAsset.src;
 
 function hrefFor(path?: string) {
 	return path ? url(path) : undefined;
@@ -49,8 +52,10 @@ function isActive(link: (typeof links)[number]): boolean {
 			href={url("/")}
 			class="group flex h-10 shrink-0 items-center gap-2 px-2 text-[var(--on-surface)] transition whitespace-nowrap"
 		>
-			<span class="h-5 w-1 rounded-full bg-[var(--primary)] transition-all group-hover:h-7"></span>
-			<span class="text-lg font-bold group-hover:text-[var(--primary)]">{siteConfig.title}</span>
+			<span class="top-app-bar__brand-avatar">
+				<img src={avatarUrl} alt="" width="32" height="32" loading="eager" decoding="async" />
+			</span>
+			<span class="text-lg font-bold group-hover:text-[var(--primary)]">{profileConfig.name}</span>
 		</a>
 		<nav class:list={["top-app-bar__nav hidden h-full shrink-0 items-center gap-1 xl:flex xl:w-max", siteConfig.topAppBar.contentAlign === "center" ? "xl:absolute xl:left-1/2 xl:-translate-x-1/2" : "ml-4"]} aria-label="Main navigation">
 			{links.map((link) => {
@@ -328,6 +333,25 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 
 	.top-app-bar__nav-link--active {
 		color: var(--primary);
+	}
+
+	.top-app-bar__brand-avatar {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		overflow: hidden;
+		border-radius: var(--shape-corner-full);
+		box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent);
+	}
+
+	.top-app-bar__brand-avatar img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 
 	.top-app-bar__nav-link {
