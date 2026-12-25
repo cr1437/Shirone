@@ -1,0 +1,165 @@
+---
+/**
+ * 电脑端首页主视觉后的五幕照片墙（仿番茄主理人 desktop mmz 的图片叙事布局）。
+ * 复用本站“精选”相册的图片，不引入外部资源。
+ */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { url } from "@utils/url-utils";
+import albumInfo from "../../../public/images/albums/jinxuan/info.json";
+
+const scenes = [
+	{ image: "/images/albums/jinxuan/01.webp", index: "01" },
+	{ image: "/images/albums/jinxuan/07.webp", index: "02" },
+	{ image: "/images/albums/jinxuan/13.webp", index: "03" },
+	{ image: "/images/albums/jinxuan/19.webp", index: "04" },
+	{ image: "/images/albums/jinxuan/25.webp", index: "05" },
+];
+---
+
+<section class="desktop-home-story" aria-label={albumInfo.title}>
+	<div class="desktop-home-story__inner">
+		<header class="desktop-home-story__header">
+			<span>{i18n(I18nKey.albums)}</span>
+			<h2>{albumInfo.title}</h2>
+		</header>
+		<ol class="desktop-home-story__scenes">
+			{scenes.map((scene, i) => (
+				<li class:list={["desktop-home-story__scene", `desktop-home-story__scene--${i % 2 === 0 ? "left" : "right"}`]}>
+					<figure>
+						<img
+							src={scene.image}
+							alt={`${albumInfo.title} ${scene.index}`}
+							loading={i < 2 ? "eager" : "lazy"}
+							decoding="async"
+							width="1200"
+							height="900"
+						/>
+						<figcaption>
+							<span>{albumInfo.title}</span>
+							<span>{scene.index}</span>
+						</figcaption>
+					</figure>
+				</li>
+			))}
+		</ol>
+		<a class="desktop-home-story__more" href={url("/albums/")}>
+			{i18n(I18nKey.albums)} <span aria-hidden="true">↗</span>
+		</a>
+	</div>
+</section>
+
+<style>
+	.desktop-home-story {
+		display: none;
+	}
+
+	@media (min-width: 1024px) {
+		.desktop-home-story {
+			display: block;
+			padding: 3rem 1.5rem 6rem;
+		}
+	}
+
+	.desktop-home-story__inner {
+		max-width: 72rem;
+		margin: 0 auto;
+	}
+
+	.desktop-home-story__header {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.desktop-home-story__header span {
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-label-medium);
+		letter-spacing: 0.18em;
+	}
+
+	.desktop-home-story__header h2 {
+		margin: 0;
+		color: var(--on-surface);
+		font: var(--m3e-type-headline-small);
+		font-weight: 700;
+	}
+
+	.desktop-home-story__scenes {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.desktop-home-story__scene {
+		display: flex;
+		justify-content: flex-start;
+	}
+
+	.desktop-home-story__scene--right {
+		justify-content: flex-end;
+	}
+
+	.desktop-home-story__scene figure {
+		position: relative;
+		width: min(68%, 50rem);
+		margin: 0;
+		padding: 0.75rem;
+		border: 1px solid var(--outline-variant);
+		border-radius: 0.25rem;
+		background: var(--surface-container-lowest);
+		box-shadow: var(--m3e-elevation-1);
+		transform: rotate(-1.3deg);
+	}
+
+	.desktop-home-story__scene--right figure {
+		transform: rotate(1.3deg);
+	}
+
+	.desktop-home-story__scene img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		background: var(--surface-container-high);
+	}
+
+	.desktop-home-story__scene figcaption {
+		display: flex;
+		justify-content: space-between;
+		padding: 0.55rem 0.35rem 0;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-small);
+		font-weight: 600;
+	}
+
+	.desktop-home-story__more {
+		display: block;
+		width: fit-content;
+		margin: 2rem 0 0 auto;
+		color: var(--primary);
+		font: var(--m3e-type-body-medium);
+		font-weight: 700;
+		text-decoration: none;
+	}
+</style>
+
+<style is:global>
+	@media (min-width: 1024px) {
+		/* 电脑端首页首屏以下使用整块页面底色，承接参考站的桌面影像故事版式。 */
+		html[data-wallpaper-mode] body[data-current-page="home"] #main-layout {
+			background: var(--page-bg);
+		}
+
+		/* 电脑端首页改用五幕照片墙，不再输出默认的大卡片文章列表。 */
+		body[data-current-page="home"] .desktop-home-story ~ .m3e-post-list-shell,
+		body[data-current-page="home"] .desktop-home-story ~ .m3-blog-pagination {
+			display: none;
+		}
+	}
+</style>
