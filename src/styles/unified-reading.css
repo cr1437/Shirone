@@ -1,0 +1,56 @@
+/*
+ * 全站阅读版面统一：
+ * - 桌面首页保留头像主视觉；其余页面不再切回带双侧栏的旧三栏布局。
+ * - 手机端所有页面使用同一张无横幅纹理背景；顶栏不透明。
+ * - 文章、归档、关于等页面统一为 72rem 宽的单栏内容区。
+ */
+html[data-wallpaper-mode] body #main-grid > aside,
+html[data-wallpaper-mode] body #category-bar-region {
+	display: none;
+}
+
+@media (min-width: 1024px) {
+	html[data-wallpaper-mode][data-fullscreen-layout] body:not([data-current-page="home"]) #banner-wrapper {
+		display: none;
+	}
+
+	html[data-wallpaper-mode][data-fullscreen-layout] body:not([data-current-page="home"]) #main-layout {
+		top: 5.5rem;
+	}
+
+	html[data-wallpaper-mode][data-fullscreen-layout] body #main-content-column {
+		grid-column: 1 / -1;
+		justify-self: center;
+		width: 100%;
+		max-width: 72rem;
+	}
+
+	/* 文章正文是阅读内容：限制行宽并放松行距，避免桌面宽屏一行过长。 */
+	html[data-wallpaper-mode] body[data-current-page="post"] .post-card .markdown-content {
+		max-width: 48rem !important;
+		margin-inline: auto;
+	}
+
+	html[data-wallpaper-mode] body[data-current-page="post"] .post-card .markdown-content p,
+	html[data-wallpaper-mode] body[data-current-page="post"] .post-card .markdown-content li {
+		line-height: 1.85;
+	}
+}
+
+@media (max-width: 1023.98px) {
+	html[data-wallpaper-mode][data-fullscreen-layout] body #banner-wrapper {
+		display: none;
+	}
+
+	html[data-wallpaper-mode][data-fullscreen-layout] body #main-layout {
+		top: 5rem;
+	}
+
+	html.dark[data-wallpaper-mode] body #navbar {
+		border-color: transparent;
+		background: color-mix(in oklab, var(--page-bg) 82%, transparent);
+		box-shadow: none;
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+	}
+}

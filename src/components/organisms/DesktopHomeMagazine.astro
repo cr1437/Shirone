@@ -1,0 +1,775 @@
+---
+/**
+ * 电脑端原创“个人杂志”首页：首屏主视觉之后的目录、文章、公告和精选相册。
+ * 纯 Astro + CSS，无第三方动画库；手机端不显示。
+ */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { getSortedPosts } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { isEncryptedPost } from "@utils/post-encryption";
+import { getSiteStats } from "@utils/site-stats";
+import { getPostUrl, url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import { render } from "astro:content";
+import { announcementConfig, profileConfig } from "@/config";
+import albumInfo from "../../../public/images/albums/jinxuan/info.json";
+
+const posts = await Promise.all(
+	(await getSortedPosts()).slice(0, 6).map(async (post, index) => {
+		const { remarkPluginFrontmatter } = await render(post);
+		const hiddenForHome = isEncryptedPost(post.data) && post.data.hideHomeContent;
+		const words = hiddenForHome ? 0 : (remarkPluginFrontmatter.words ?? 0);
+		return {
+			number: String(index + 1).padStart(2, "0"),
+			title: post.data.title,
+			summary: hiddenForHome
+				? i18n(I18nKey.postEncryptedSummary)
+				: (post.data.aiSummary || post.data.description || remarkPluginFrontmatter.excerpt || ""),
+			date: formatDateToYYYYMMDD(new Date(post.data.published)),
+			category: post.data.category ?? "",
+			wordText: words > 0 ? `${words} ${i18n(words === 1 ? I18nKey.wordCount : I18nKey.wordsCount)}` : "",
+			minuteText: words > 0
+				? `${Math.max(1, Math.ceil(words / 200))} ${i18n(Math.max(1, Math.ceil(words / 200)) === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}`
+				: "",
+			href: getPostUrl(post),
+		};
+	}),
+);
+
+const stats = await getSiteStats();
+const statRows = [
+	{ icon: "material-symbols:article-outline-rounded", label: i18n(I18nKey.statsPosts), value: stats.posts.toLocaleString("en-US"), accent: false },
+	{ icon: "material-symbols:folder-outline-rounded", label: i18n(I18nKey.categories), value: stats.categories.toLocaleString("en-US"), accent: false },
+	{ icon: "material-symbols:edit-note-outline-rounded", label: i18n(I18nKey.statsWords), value: stats.words.toLocaleString("en-US"), accent: false },
+	{ icon: "material-symbols:calendar-month-outline-rounded", label: i18n(I18nKey.statsDays), value: stats.days.toLocaleString("en-US"), accent: true },
+	{ icon: "material-symbols:update-rounded", label: i18n(I18nKey.statsUpdated), value: stats.lastActivity ? formatDateToYYYYMMDD(new Date(stats.lastActivity)) : "—", accent: false },
+];
+
+const gallery = [
+	"/images/albums/jinxuan/01.webp",
+	"/images/albums/jinxuan/07.webp",
+	"/images/albums/jinxuan/13.webp",
+	"/images/albums/jinxuan/19.webp",
+];
+
+const notice = announcementConfig;
+const noticeLink = notice.link;
+const noticeHref = noticeLink?.url
+	? noticeLink.external
+		? noticeLink.url
+		: url(noticeLink.url)
+	: undefined;
+---
+
+<section class="desktop-home-magazine" aria-label={i18n(I18nKey.home)}>
+	<div class="desktop-home-magazine__grid">
+		<section class="desktop-home-magazine__block" aria-labelledby="magazine-posts-title">
+			<header class="desktop-home-magazine__heading">
+				<span class="desktop-home-magazine__kicker">01 / WRITING</span>
+				<h2 id="magazine-posts-title">{i18n(I18nKey.recentPosts)}</h2>
+				<a class="desktop-home-magazine__more" href={url("/archive/")}>{i18n(I18nKey.archive)} <span aria-hidden="true">→</span></a>
+			</header>
+			<ol class="desktop-home-magazine__posts">
+				{posts.map((post) => (
+					<li>
+						<span class="desktop-home-magazine__number" aria-hidden="true">{post.number}</span>
+						<a href={post.href}>
+							<span class="desktop-home-magazine__title">{post.title}</span>
+							{post.summary && <span class="desktop-home-magazine__summary">{post.summary}</span>}
+							<span class="desktop-home-magazine__meta">
+								<time datetime={post.date}>{post.date}</time>
+								{post.category && <span>{post.category}</span>}
+								{post.wordText && <span>{post.wordText}</span>}
+								{post.minuteText && <span>{post.minuteText}</span>}
+							</span>
+						</a>
+					</li>
+				))}
+			</ol>
+		</section>
+
+		<aside class="desktop-home-magazine__aside">
+			<section class="desktop-home-magazine__block" aria-labelledby="magazine-about-title">
+				<header class="desktop-home-magazine__heading">
+					<span class="desktop-home-magazine__kicker">02 / ABOUT</span>
+					<h2 id="magazine-about-title">{i18n(I18nKey.about)}</h2>
+				</header>
+				<p class="desktop-home-magazine__bio">{profileConfig.bio}</p>
+				<a class="desktop-home-magazine__more" href={url("/about/")}>{i18n(I18nKey.about)} <span aria-hidden="true">→</span></a>
+			</section>
+
+			<section class="desktop-home-magazine__block" aria-labelledby="magazine-notice-title">
+				<header class="desktop-home-magazine__heading">
+					<span class="desktop-home-magazine__kicker">03 / NOTICE</span>
+					<h2 id="magazine-notice-title">{i18n(I18nKey.announcement)}</h2>
+				</header>
+				<div class="desktop-home-magazine__notice">
+					<Icon name="material-symbols:campaign-outline-rounded" aria-hidden="true" />
+					<div>
+						<p>{notice.content}</p>
+						{noticeLink?.enable && noticeLink.text && noticeHref && (
+							<a href={noticeHref} target={noticeLink.external ? "_blank" : undefined} rel={noticeLink.external ? "noopener noreferrer" : undefined}>{noticeLink.text} <span aria-hidden="true">→</span></a>
+						)}
+					</div>
+				</div>
+			</section>
+
+			<section class="desktop-home-magazine__block desktop-home-magazine__site-stats" aria-labelledby="magazine-stats-title">
+				<header class="desktop-home-magazine__heading">
+					<span class="desktop-home-magazine__kicker">04 / STATS</span>
+					<h2 id="magazine-stats-title">{i18n(I18nKey.stats)}</h2>
+				</header>
+				<ul class="desktop-home-magazine__stats-list">
+					{statRows.map((row) => (
+						<li>
+							<Icon name={row.icon} aria-hidden="true" />
+							<span class="desktop-home-magazine__stat-label">{row.label}</span>
+							<span class="desktop-home-magazine__stat-rule" aria-hidden="true"></span>
+							<strong class:list={["desktop-home-magazine__stat-value", { "desktop-home-magazine__stat-value--accent": row.accent }]}>{row.value}</strong>
+						</li>
+					))}
+				</ul>
+			</section>
+		</aside>
+	</div>
+
+	<section class="desktop-home-magazine__block" aria-labelledby="magazine-gallery-title">
+		<header class="desktop-home-magazine__heading">
+			<span class="desktop-home-magazine__kicker">05 / GALLERY</span>
+			<h2 id="magazine-gallery-title">{albumInfo.title}</h2>
+			<a class="desktop-home-magazine__more" href={url("/albums/")}>{i18n(I18nKey.albums)} <span aria-hidden="true">↗</span></a>
+		</header>
+		<div class="desktop-home-magazine__gallery">
+			{gallery.map((src, index) => (
+				<figure class:list={["desktop-home-magazine__photo", `desktop-home-magazine__photo--${index + 1}`]}>
+					<img src={src} alt={`${albumInfo.title} ${String(index + 1).padStart(2, "0")}`} loading="lazy" decoding="async" width="640" height="480" />
+				</figure>
+			))}
+		</div>
+	</section>
+
+</section>
+
+<style>
+	.desktop-home-magazine { display: none; }
+
+	@media (min-width: 1024px) {
+		.desktop-home-magazine {
+			display: flex;
+			flex-direction: column;
+			gap: 4rem;
+			padding: 4rem 1.5rem 5rem;
+		}
+	}
+
+	.desktop-home-magazine__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.5fr);
+		gap: 3rem;
+		align-items: start;
+	}
+
+	.desktop-home-magazine__aside {
+		display: flex;
+		flex-direction: column;
+		gap: 3rem;
+		padding-left: 2rem;
+		border-left: 1px solid color-mix(in oklab, var(--outline-variant) 65%, transparent);
+	}
+
+	.desktop-home-magazine__heading {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.desktop-home-magazine__heading h2 {
+		margin: 0;
+		font: var(--m3e-type-headline-small);
+		font-weight: 700;
+		color: var(--on-surface);
+	}
+
+	.desktop-home-magazine__kicker {
+		flex-shrink: 0;
+		color: var(--primary);
+		font: var(--m3e-type-label-small);
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.desktop-home-magazine__more {
+		margin-left: auto;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-small);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.desktop-home-magazine__more:hover { color: var(--primary); }
+
+	.desktop-home-magazine__number {
+		color: var(--primary);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.desktop-home-magazine__posts {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.desktop-home-magazine__posts li {
+		display: flex;
+		align-items: flex-start;
+		gap: 1.15rem;
+		padding: 1.5rem 0;
+		border-top: 1px solid color-mix(in oklab, var(--outline-variant) 65%, transparent);
+	}
+
+	.desktop-home-magazine__posts li:first-child { border-top: 0; padding-top: 0; }
+
+	.desktop-home-magazine__number {
+		min-width: 1.65rem;
+		padding-top: 0.2rem;
+		font: var(--m3e-type-title-small);
+		font-weight: 700;
+	}
+
+	.desktop-home-magazine__posts a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		min-width: 0;
+		color: var(--on-surface);
+		text-decoration: none;
+	}
+
+	.desktop-home-magazine__title {
+		font: var(--m3e-type-title-large);
+		font-weight: 700;
+		line-height: 1.45;
+		letter-spacing: 0;
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.desktop-home-magazine__posts a:hover .desktop-home-magazine__title { color: var(--primary); }
+
+	.desktop-home-magazine__summary {
+		max-width: 46rem;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-medium);
+		line-height: 1.8;
+		text-wrap: pretty;
+	}
+
+	.desktop-home-magazine__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 0.75rem;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-small);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.desktop-home-magazine__bio {
+		margin: 0 0 1rem;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-medium);
+		line-height: 1.85;
+	}
+
+	.desktop-home-magazine__notice {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.7rem;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-small);
+		line-height: 1.8;
+	}
+
+	.desktop-home-magazine__notice > :global(svg) {
+		display: block;
+		flex-shrink: 0;
+		width: 1.15rem;
+		height: 1.15rem;
+		margin-top: 0.25rem;
+		color: var(--primary);
+	}
+
+	.desktop-home-magazine__notice p { margin: 0; }
+
+	.desktop-home-magazine__notice a {
+		display: inline-block;
+		margin-top: 0.4rem;
+		color: var(--primary);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.desktop-home-magazine__stats-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		margin: 0;
+		padding: 0.95rem 0 0;
+		border-top: 1px solid color-mix(in oklab, var(--outline-variant) 65%, transparent);
+		list-style: none;
+	}
+
+	.desktop-home-magazine__stats-list li {
+		display: flex;
+		align-items: center;
+		gap: var(--m3e-space-2);
+		min-width: 0;
+	}
+
+	.desktop-home-magazine__stats-list li > :global(svg) {
+		display: block;
+		flex-shrink: 0;
+		width: 1.05rem;
+		height: 1.05rem;
+		color: var(--primary);
+	}
+
+	.desktop-home-magazine__stat-label {
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-body-medium);
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	.desktop-home-magazine__stat-rule {
+		flex: 1;
+		min-width: 0.75rem;
+		align-self: flex-end;
+		margin-bottom: 0.34em;
+		border-bottom: 2px dotted color-mix(in oklab, var(--outline-variant) 70%, transparent);
+	}
+
+	.desktop-home-magazine__stat-value {
+		flex-shrink: 0;
+		color: var(--on-surface);
+		font: var(--m3e-type-title-small);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.desktop-home-magazine__stat-value--accent { color: var(--primary); }
+
+	.desktop-home-magazine__gallery {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		align-items: center;
+		gap: 1.25rem;
+		padding: 1rem 0.25rem 0.5rem;
+	}
+
+	.desktop-home-magazine__photo {
+		margin: 0;
+		padding: 0.5rem;
+		border: 1px solid var(--outline-variant);
+		border-radius: 0.25rem;
+		background: var(--surface-container-lowest);
+		box-shadow: var(--m3e-elevation-1);
+		transition: transform var(--m3e-duration-medium) var(--m3e-easing-emphasized), box-shadow var(--m3e-duration-medium) var(--m3e-easing-standard);
+	}
+
+	.desktop-home-magazine__photo:nth-child(1) { transform: rotate(-2deg) translateY(0.35rem); }
+	.desktop-home-magazine__photo:nth-child(2) { transform: rotate(1.2deg) translateY(-0.3rem); }
+	.desktop-home-magazine__photo:nth-child(3) { transform: rotate(-1deg) translateY(0.3rem); }
+	.desktop-home-magazine__photo:nth-child(4) { transform: rotate(2.1deg) translateY(-0.25rem); }
+	.desktop-home-magazine__photo:hover { transform: rotate(0) translateY(-0.35rem); box-shadow: var(--m3e-elevation-2); }
+
+	.desktop-home-magazine__photo img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		background: var(--surface-container-high);
+	}
+</style>
+
+<style is:global>
+	@media (min-width: 1024px) {
+		/* 电脑端首页主视觉之下使用整块页面底色，呈现杂志式版面。 */
+		html[data-wallpaper-mode] body[data-current-page="home"]:has(.desktop-home-magazine) #main-layout {
+			background: var(--page-bg);
+		}
+		/* 电脑端首页改用杂志展示区，不再显示默认文章卡片列表和分页。 */
+		body[data-current-page="home"] .desktop-home-magazine ~ .m3e-post-list-shell,
+		body[data-current-page="home"] .desktop-home-magazine ~ .m3-blog-pagination {
+			display: none;
+		}
+	}
+</style>
+
+<style is:global>
+	@media (min-width: 1024px) {
+		html[data-home-motion="active"] {
+			--home-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+			--home-ease-type: cubic-bezier(0.16, 1, 0.3, 1);
+			--hero-p: 0;
+			--hero-px: 0;
+			--hero-py: 0;
+		}
+
+		/* 首屏主视觉滚动收拢成居中画框；正文随后从下方覆盖上来。 */
+		html[data-home-motion="active"] body[data-current-page="home"] #banner-wrapper.banner-stage {
+			clip-path: inset(
+				calc(var(--hero-p) * 8vh)
+				calc(var(--hero-p) * 10vw)
+				round calc(var(--hero-p) * 1.75rem)
+			);
+		}
+
+		html[data-home-motion="active"] body[data-current-page="home"] #main-layout {
+			top: calc(100vh + 85vh);
+			transition: none;
+		}
+
+		html[data-home-motion="active"] body[data-current-page="home"] #banner-wrapper .banner-stage__media {
+			translate: calc(var(--hero-px) * -6px) calc(var(--hero-py) * -6px);
+		}
+
+		html[data-home-motion="active"] body[data-current-page="home"] #banner-wrapper .banner-stage__image {
+			filter: blur(calc(var(--hero-p) * 8px));
+			animation: home-wall-focus 1100ms var(--home-ease-out) both;
+		}
+
+		html[data-home-motion="active"] body[data-current-page="home"] #banner-wrapper .banner-stage__copy--home {
+			translate: calc(var(--hero-px) * 3px) calc(var(--hero-py) * 3px);
+			transform: translateY(calc(var(--hero-p) * -80px)) !important;
+			opacity: calc(1 - var(--hero-p)) !important;
+		}
+
+		html[data-home-motion="active"] #banner-wrapper.banner-stage::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			z-index: 3;
+			pointer-events: none;
+			background: var(--page-bg);
+			opacity: calc(var(--hero-p) * 0.34);
+		}
+
+		html.dark[data-home-motion="active"] #banner-wrapper.banner-stage::after {
+			background: color-mix(in oklab, var(--page-bg) 78%, oklch(0.2 0.03 190));
+		}
+
+		html.dark[data-home-motion="active"] #banner-wrapper.banner-stage {
+			box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+		}
+
+		html[data-home-motion="active"] body[data-current-page="home"] .banner-stage__avatar,
+		html[data-home-motion="active"] body[data-current-page="home"] .banner-stage__home-profile h1,
+		html[data-home-motion="active"] body[data-current-page="home"] [data-banner-home-copy] > p,
+		html[data-home-motion="active"] body[data-current-page="home"] .banner-stage__social-link {
+			animation: home-rise 480ms var(--home-ease-type) both;
+		}
+
+		html[data-home-motion="active"] body[data-current-page="home"] .banner-stage__avatar { animation-delay: 70ms; }
+		html[data-home-motion="active"] body[data-current-page="home"] .banner-stage__home-profile h1 { animation-delay: 140ms; }
+		html[data-home-motion="active"] body[data-current-page="home"] [data-banner-home-copy] > p { animation-delay: 210ms; }
+		html[data-home-motion="active"] body[data-current-page="home"] .banner-stage__social-link { animation-delay: 280ms; }
+		html[data-home-motion="active"] body[data-current-page="home"] .banner-stage__social-link:nth-child(2) { animation-delay: 350ms; }
+		html[data-home-motion="active"] body[data-current-page="home"] .banner-stage__social-link:nth-child(3) { animation-delay: 420ms; }
+		html[data-home-motion="active"] body[data-current-page="home"] .banner-stage__social-link:nth-child(4) { animation-delay: 490ms; }
+
+		/* 最新文章：IO 一次性显影。 */
+		html[data-home-motion="active"] .desktop-home-magazine__posts li {
+			position: relative;
+			opacity: 0;
+			translate: 0 14px;
+			transition:
+				opacity 480ms var(--home-ease-type),
+				translate 520ms var(--home-ease-type),
+				transform 220ms var(--home-ease-type);
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__posts li.home-reveal {
+			opacity: 1;
+			translate: 0 0;
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__posts li + li { border-top-color: transparent; }
+
+		html[data-home-motion="active"] .desktop-home-magazine__posts li + li::before {
+			content: "";
+			position: absolute;
+			inset: -1px 0 auto;
+			height: 1px;
+			background: color-mix(in oklab, var(--outline-variant) 65%, transparent);
+			transform: scaleX(0);
+			transform-origin: left center;
+			transition: transform 560ms var(--home-ease-type);
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__posts li.home-reveal::before {
+			transform: scaleX(1);
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__posts li:not(.home-reveal) .desktop-home-magazine__title {
+			clip-path: inset(0 0 100% 0);
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__posts li .desktop-home-magazine__title {
+			transition: clip-path 520ms var(--home-ease-type), color var(--m3e-duration-short) var(--m3e-easing-standard);
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__posts li.home-reveal .desktop-home-magazine__title {
+			clip-path: inset(0 0 0 0);
+		}
+
+		@media (hover: hover) {
+			html[data-home-motion="active"] .desktop-home-magazine__posts:has(li:hover) li:not(:hover) {
+				opacity: 0.55;
+			}
+			html.dark[data-home-motion="active"] .desktop-home-magazine__posts:has(li:hover) li:not(:hover) {
+				opacity: 0.62;
+			}
+			html[data-home-motion="active"] .desktop-home-magazine__posts li:hover {
+				transform: translateX(6px);
+			}
+		}
+
+		/* 关于／公告：延迟显影 + 轻微滚动漂移。 */
+		html[data-home-motion="active"] .desktop-home-magazine__aside {
+			--aside-drift: 0px;
+			opacity: 0;
+			translate: 0 16px;
+			transition: opacity 480ms var(--home-ease-type) 120ms, translate 480ms var(--home-ease-type);
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__aside.home-reveal {
+			opacity: 1;
+			translate: 0 var(--aside-drift);
+		}
+
+		/* 相册：四张相纸错峰落位；悬停才回正放大并扫过高光。 */
+		html[data-home-motion="active"] .desktop-home-magazine__photo {
+			opacity: 0;
+			position: relative;
+			overflow: hidden;
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__photo.home-reveal {
+			animation: home-photo-in 680ms var(--home-ease-out) both;
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__photo:nth-child(2) { animation-delay: 90ms; }
+		html[data-home-motion="active"] .desktop-home-magazine__photo:nth-child(3) { animation-delay: 180ms; }
+		html[data-home-motion="active"] .desktop-home-magazine__photo:nth-child(4) { animation-delay: 270ms; }
+
+		html[data-home-motion="active"] .desktop-home-magazine__photo::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+			background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.32) 50%, transparent 62%);
+			translate: -130% 0;
+			transition: translate 650ms var(--home-ease-out);
+			mix-blend-mode: screen;
+		}
+
+		html[data-home-motion="active"] .desktop-home-magazine__photo:hover::after,
+		html[data-home-motion="active"] .desktop-home-magazine__photo:focus-within::after {
+			translate: 130% 0;
+		}
+
+	}
+
+	@keyframes home-wall-focus {
+		from { transform: scale(1.04); }
+		to { transform: scale(1); }
+	}
+
+	@keyframes home-rise {
+		from { opacity: 0; translate: 0 14px; }
+		to { opacity: 1; translate: 0 0; }
+	}
+
+	@keyframes home-photo-in {
+		from { opacity: 0; translate: 0 24px; }
+		to { opacity: 1; translate: 0 0; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html[data-home-motion="active"] #banner-wrapper.banner-stage {
+			clip-path: none !important;
+		}
+		html[data-home-motion="active"] .banner-stage__avatar,
+		html[data-home-motion="active"] .banner-stage__home-profile h1,
+		html[data-home-motion="active"] [data-banner-home-copy] > p,
+		html[data-home-motion="active"] .banner-stage__social-link,
+		html[data-home-motion="active"] .desktop-home-magazine__photo.home-reveal {
+			animation: none !important;
+		}
+	}
+</style>
+
+<script>
+	let cleanupHomeMotion: (() => void) | undefined;
+
+	function initHomeMotion() {
+		cleanupHomeMotion?.();
+		cleanupHomeMotion = undefined;
+
+		const root = document.documentElement;
+		root.removeAttribute("data-home-motion");
+		root.style.removeProperty("--hero-p");
+		root.style.removeProperty("--hero-px");
+		root.style.removeProperty("--hero-py");
+
+		const desktop = window.matchMedia("(min-width: 1024px)");
+		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const magazine = document.querySelector<HTMLElement>(".desktop-home-magazine");
+		const isHome =
+			document.body.dataset.currentPage === "home" &&
+			document.querySelector(".desktop-home-magazine") !== null;
+
+		if (
+			!isHome ||
+			!desktop.matches ||
+			reduce.matches ||
+			!CSS.supports("clip-path", "inset(0 round 1rem)")
+		) {
+			return;
+		}
+
+		root.setAttribute("data-home-motion", "active");
+		root.style.setProperty("--hero-p", "0");
+		root.style.setProperty("--hero-px", "0");
+		root.style.setProperty("--hero-py", "0");
+
+		const revealTargets = Array.from(
+			document.querySelectorAll<HTMLElement>(
+				".desktop-home-magazine__posts li, .desktop-home-magazine__aside, .desktop-home-magazine__photo",
+			),
+		);
+		const aside = magazine?.querySelector<HTMLElement>(".desktop-home-magazine__aside") ?? null;
+		const revealObserver = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					entry.target.classList.add("home-reveal");
+					revealObserver.unobserve(entry.target);
+				}
+			},
+			{ threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+		);
+		revealTargets.forEach((target) => revealObserver.observe(target));
+
+		let frame = 0;
+		let lastHeroP = -1;
+		let lastAsideDrift = Number.NaN;
+		let pointerX = 0;
+		let pointerY = 0;
+		let targetX = 0;
+		let targetY = 0;
+		let lastPx = Number.NaN;
+		let lastPy = Number.NaN;
+
+		const setNumber = (prop: string, value: number, previous: number) => {
+			if (!Number.isFinite(previous) || Math.abs(value - previous) > 0.001) {
+				root.style.setProperty(prop, value.toFixed(3));
+				return value;
+			}
+			return previous;
+		};
+
+		const update = () => {
+			frame = 0;
+			if (!desktop.matches || reduce.matches) return;
+
+			const heroP = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.85)));
+			lastHeroP = setNumber("--hero-p", heroP, lastHeroP);
+			if (heroP >= 1) {
+				targetX = 0;
+				targetY = 0;
+			}
+
+			// 画框收拢后会露出纸面底色，顶栏不能再沿用壁纸上的白色透明样式。
+			if (heroP > 0.12) {
+				const navbar = document.getElementById("navbar");
+				navbar?.classList.remove("top-app-bar--transparent");
+				navbar?.classList.add("top-app-bar--scrolled");
+			}
+
+			pointerX += (targetX - pointerX) * 0.1;
+			pointerY += (targetY - pointerY) * 0.1;
+			lastPx = setNumber("--hero-px", pointerX, lastPx);
+			lastPy = setNumber("--hero-py", pointerY, lastPy);
+
+			if (aside && aside.classList.contains("home-reveal")) {
+				const rect = aside.getBoundingClientRect();
+				const viewportCenter = window.innerHeight / 2;
+				const distanceFromCenter = viewportCenter - (rect.top + rect.height / 2);
+				const drift = Math.max(-1, Math.min(1, distanceFromCenter / (window.innerHeight / 2))) * 8;
+				if (!Number.isFinite(lastAsideDrift) || Math.abs(drift - lastAsideDrift) > 0.25) {
+					lastAsideDrift = drift;
+					aside.style.setProperty("--aside-drift", drift.toFixed(1) + "px");
+				}
+			}
+
+
+			const settling = Math.abs(targetX - pointerX) > 0.001 || Math.abs(targetY - pointerY) > 0.001;
+			if (settling) frame = requestAnimationFrame(update);
+		};
+
+		const wake = () => {
+			if (!frame) frame = requestAnimationFrame(update);
+		};
+		const onPointerMove = (event: PointerEvent) => {
+			if (event.pointerType === "touch" || window.scrollY > window.innerHeight * 0.85) return;
+			targetX = Math.max(-1, Math.min(1, (event.clientX / window.innerWidth) * 2 - 1));
+			targetY = Math.max(-1, Math.min(1, (event.clientY / window.innerHeight) * 2 - 1));
+			wake();
+		};
+		const resetPointer = () => {
+			targetX = 0;
+			targetY = 0;
+			wake();
+		};
+		const onViewportChange = () => initHomeMotion();
+
+		window.addEventListener("scroll", wake, { passive: true });
+		window.addEventListener("resize", wake, { passive: true });
+		window.addEventListener("pointermove", onPointerMove, { passive: true });
+		document.documentElement.addEventListener("mouseleave", resetPointer);
+		window.addEventListener("blur", resetPointer);
+		desktop.addEventListener("change", onViewportChange);
+		reduce.addEventListener("change", onViewportChange);
+
+		update();
+
+		cleanupHomeMotion = () => {
+			if (frame) cancelAnimationFrame(frame);
+			frame = 0;
+			revealObserver.disconnect();
+			window.removeEventListener("scroll", wake);
+			window.removeEventListener("resize", wake);
+			window.removeEventListener("pointermove", onPointerMove);
+			document.documentElement.removeEventListener("mouseleave", resetPointer);
+			window.removeEventListener("blur", resetPointer);
+			desktop.removeEventListener("change", onViewportChange);
+			reduce.removeEventListener("change", onViewportChange);
+			root.removeAttribute("data-home-motion");
+			root.style.removeProperty("--hero-p");
+			root.style.removeProperty("--hero-px");
+			root.style.removeProperty("--hero-py");
+			aside?.style.removeProperty("--aside-drift");
+			revealTargets.forEach((target) => target.classList.remove("home-reveal"));
+		};
+	}
+
+	initHomeMotion();
+	document.addEventListener("swup:page:view", initHomeMotion);
+</script>

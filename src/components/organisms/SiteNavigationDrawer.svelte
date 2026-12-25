@@ -152,10 +152,12 @@ let drawerEl: HTMLElement | undefined = $state();
 	z-index: 60
 	visibility: hidden
 	pointer-events: none
+	transition: visibility 0s linear var(--m3e-duration-long)
 
 	&--open
 		visibility: visible
 		pointer-events: auto
+		transition-delay: 0s
 
 	&__scrim
 		position: absolute
@@ -167,7 +169,7 @@ let drawerEl: HTMLElement | undefined = $state();
 	&--open &__scrim
 		opacity: 1
 
-	/* 面板：360dp 宽、surface-container-low、右侧 16dp 大圆角，左侧滑入 */
+	/* 面板：保留原有菜单尺寸，仅收窄面板在手机屏幕中的占比。 */
 	&__panel
 		position: absolute
 		top: 0
@@ -175,8 +177,8 @@ let drawerEl: HTMLElement | undefined = $state();
 		left: 0
 		display: flex
 		flex-direction: column
-		width: 360px
-		max-width: 85vw
+		width: 288px
+		max-width: 74vw
 		box-sizing: border-box
 		background: var(--surface-container-low)
 		color: var(--on-surface)

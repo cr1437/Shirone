@@ -403,8 +403,8 @@ function scrollFunction() {
 	const navbar = document.getElementById('navbar');
 	const bannerStage = document.getElementById('banner-wrapper');
 	const bannerBottom = bannerStage?.getBoundingClientRect().height ?? 0;
-	const compactMobileHome = mobileHomeViewport.matches && document.body.dataset.currentPage === 'home';
-	const overBanner = !compactMobileHome && bannerVisible && scrollTop < Math.max(0, bannerBottom - 64);
+	const desktopHomeBanner = !mobileHomeViewport.matches && document.body.dataset.currentPage === 'home';
+	const overBanner = desktopHomeBanner && bannerVisible && scrollTop < Math.max(0, bannerBottom - 64);
 	document.body.dataset.bannerScrolled = String(!overBanner);
 	navbar?.classList.toggle('top-app-bar--transparent', overBanner);
 	navbar?.classList.toggle('top-app-bar--scrolled', scrollTop > 16);
