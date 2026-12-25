@@ -377,5 +377,4 @@ export const id: Translation = {
 	[Key.supportListHowTo]: "Setelah mendukung, kirimkan nama panggilan pilihanmu melalui email atau GitHub dan kamu akan ditambahkan ke daftar terima kasih.",
 	[Key.supportVoluntary]: "Dukungan sepenuhnya sukarela. Terima kasih telah berkunjung, baik kamu bisa mendukung maupun tidak.",
 	[Key.supportAboutCta]: "Jika situs ini atau Shizako membantumu, kamu boleh mentraktirku segelas teh susu. Setiap dukungan sangat berarti.",
-	[Key.commonContacts]: "Kontak",
 };

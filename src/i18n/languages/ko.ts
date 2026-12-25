@@ -371,5 +371,4 @@ export const ko: Translation = {
 	[Key.supportListHowTo]: "후원 후 이메일이나 GitHub로 표시할 닉네임을 알려주시면 감사 명단에 추가해 드리겠습니다.",
 	[Key.supportVoluntary]: "후원은 전적으로 자발적입니다. 후원 여부와 관계없이 방문해 주셔서 감사합니다.",
 	[Key.supportAboutCta]: "이 사이트나 Shizako가 도움이 되었다면, 밀크티 한 잔 대접해 주셔도 좋습니다. 모든 후원을 진심으로 감사드립니다.",
-	[Key.commonContacts]: "연락처",
 };

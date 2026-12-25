@@ -379,7 +379,6 @@ if (window.swup?.hooks) setup();
 else document.addEventListener('swup:enable', setup, { once: true });
 
 const backToTopBtn = document.getElementById('back-to-top-btn');
-const mobileHomeViewport = window.matchMedia('(max-width: 1023.98px)');
 // 全屏 hero 首页：顶部壁纸清晰，滚向内容区渐进到背景模糊度。
 // 仅在 全屏+hero+首页 时写 --wallpaper-blur-progress，其余场景移除避免残留
 function updateWallpaperBlurProgress() {
@@ -403,8 +402,7 @@ function scrollFunction() {
 	const navbar = document.getElementById('navbar');
 	const bannerStage = document.getElementById('banner-wrapper');
 	const bannerBottom = bannerStage?.getBoundingClientRect().height ?? 0;
-	const compactMobileHome = mobileHomeViewport.matches && document.body.dataset.currentPage === 'home';
-	const overBanner = !compactMobileHome && bannerVisible && scrollTop < Math.max(0, bannerBottom - 64);
+	const overBanner = bannerVisible && scrollTop < Math.max(0, bannerBottom - 64);
 	document.body.dataset.bannerScrolled = String(!overBanner);
 	navbar?.classList.toggle('top-app-bar--transparent', overBanner);
 	navbar?.classList.toggle('top-app-bar--scrolled', scrollTop > 16);
