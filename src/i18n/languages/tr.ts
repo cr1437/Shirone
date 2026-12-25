@@ -376,4 +376,5 @@ export const tr: Translation = {
 	[Key.supportListHowTo]: "Destekten sonra göstermek istediğiniz adı e-posta veya GitHub üzerinden bana iletin; sizi teşekkür listesine ekleyeyim.",
 	[Key.supportVoluntary]: "Destek tamamen gönüllüdür. Destek veremeseniz de burada olduğunuz için teşekkürler.",
 	[Key.supportAboutCta]: "Bu site veya Shizako size yardımcı olduysa, bana bir bardak süt çayı ısmarlayabilirsiniz. Her destek içtenlikle değerlidir.",
+	[Key.commonContacts]: "İletişim",
 };

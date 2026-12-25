@@ -365,5 +365,6 @@ enum I18nKey {
 	supportListHowTo = "supportListHowTo",
 	supportVoluntary = "supportVoluntary",
 	supportAboutCta = "supportAboutCta",
+	commonContacts = "commonContacts",
 }
 export default I18nKey;

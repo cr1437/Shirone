@@ -118,7 +118,7 @@ const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
         gap: 0.45rem;
         padding: 0.6rem 1.15rem;
         border-radius: var(--shape-corner-m);
-        background: color-mix(in oklab, var(--primary) 82%, transparent);
+        background: var(--primary);
         box-shadow: var(--m3e-elevation-1);
         color: var(--on-primary);
         font: var(--m3e-type-label-large);
@@ -130,7 +130,7 @@ const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
     }
 
     .about-support__action:hover {
-        background: color-mix(in oklab, var(--primary) 92%, transparent);
+        background: color-mix(in oklab, var(--primary) 92%, var(--on-primary));
         box-shadow: var(--m3e-elevation-2);
     }
 

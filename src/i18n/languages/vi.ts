@@ -374,4 +374,5 @@ export const vi: Translation = {
 	[Key.supportListHowTo]: "Sau khi ủng hộ, hãy gửi biệt danh bạn muốn hiển thị qua email hoặc GitHub, tôi sẽ thêm bạn vào danh sách cảm ơn.",
 	[Key.supportVoluntary]: "Việc ủng hộ hoàn toàn tự nguyện. Dù bạn có thể ủng hộ hay không, cảm ơn bạn đã ghé qua.",
 	[Key.supportAboutCta]: "Nếu trang này hoặc Shizako đã giúp ích cho bạn, hãy mời tôi một ly trà sữa nhé. Mọi sự ủng hộ đều rất đáng trân trọng.",
+	[Key.commonContacts]: "Liên hệ",
 };
