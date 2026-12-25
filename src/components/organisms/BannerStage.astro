@@ -20,12 +20,13 @@ const normalizedDescription = description.trim();
 const initialSupportingText =
 	normalizedDescription !== normalizedTitle ? normalizedDescription : "";
 const initialDate = date.trim();
+const homeTitle = profileConfig.name;
 const initialCopyMode =
 	page === "home" ? "home" : page && normalizedTitle ? "context" : "none";
 const initialLabel =
 	initialCopyMode === "context"
 		? normalizedTitle
-		: siteConfig.banner.homeText.title;
+		: homeTitle;
 
 interface ResponsiveBannerImage {
 	fallback: string;
@@ -83,6 +84,11 @@ const optimizeBannerImage = async (
 // 全站唯一固定壁纸：构建期只优化这一张图
 const bannerImage = await optimizeBannerImage(siteConfig.banner.src.trim());
 const hasBannerImage = Boolean(bannerImage.fallback);
+const profileAvatarAsset = await resolveImageAsset(profileConfig.avatar ?? "");
+const profileAvatarUrl =
+	typeof profileAvatarAsset === "string"
+		? profileAvatarAsset
+		: profileAvatarAsset.src;
 
 const dimOpacity = Math.min(Math.max(siteConfig.banner.dim.opacity, 0), 1);
 const rawSubtitles = siteConfig.banner.homeText.subtitle;
@@ -105,7 +111,7 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 	data-context-motion="idle"
 	data-banner-has-image={String(hasBannerImage)}
 	data-position={siteConfig.banner.position ?? "center"}
-	data-home-title={siteConfig.banner.homeText.title}
+	data-home-title={homeTitle}
 	data-home-subtitles={JSON.stringify(subtitleArray)}
 	data-subtitle-typewriter-enabled={String(typewriter.enable)}
 	data-subtitle-typewriter-loop={String(typewriter.loop)}
@@ -139,7 +145,18 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 	)}
 	{siteConfig.banner.homeText.enable && (
 		<div class="banner-stage__copy banner-stage__copy--home" data-banner-home-copy>
-			<h1>{siteConfig.banner.homeText.title}</h1>
+			<div class="banner-stage__home-profile">
+				<img
+					class="banner-stage__avatar"
+					src={profileAvatarUrl}
+					alt=""
+					width="112"
+					height="112"
+					loading="eager"
+					decoding="async"
+				/>
+				<h1>{homeTitle}</h1>
+			</div>
 			<p
 				aria-label={defaultInitialSubtitle}
 				data-subtitle-state="complete"
@@ -866,6 +883,22 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 				vertical-align: -0.12em
 				background: currentColor
 				animation: banner-subtitle-caret var(--m3e-duration-long) steps(1, end) infinite
+
+		.banner-stage__home-profile
+			display: flex
+			flex-direction: column
+			align-items: center
+			gap: var(--m3e-space-4)
+
+		.banner-stage__avatar
+			display: block
+			width: 7rem
+			height: 7rem
+			border: 3px solid rgba(255, 255, 255, 0.82)
+			border-radius: var(--shape-corner-full)
+			background: rgba(255, 255, 255, 0.18)
+			box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.28)
+			object-fit: cover
 
 		/* 首页 Hero 社交入口：压在壁纸上的玻璃圆钮，固定白字保证任何壁纸下都可读 */
 		.banner-stage__social

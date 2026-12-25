@@ -183,6 +183,22 @@ const links = profileConfig.links.map((link) => {
 </style>
 
 <style is:global>
+	/* 首页不展示分类条与侧栏卡片，正文独占内容区。 */
+	html[data-wallpaper-mode] body[data-current-page="home"] #main-grid > aside,
+	html[data-wallpaper-mode] body[data-current-page="home"] #category-bar-region {
+		display: none;
+	}
+
+	@media (min-width: 1024px) {
+		/* 电脑端首页：去掉三栏后，让正文与页脚以参考站的宽度居中铺开。 */
+		html[data-wallpaper-mode] body[data-current-page="home"] #main-content-column {
+			grid-column: 1 / -1;
+			justify-self: center;
+			width: 100%;
+			max-width: 72rem;
+		}
+	}
+
 	@media (max-width: 1023.98px) {
 		/* 手机端首页使用独立的个人简介，不渲染通用 Banner、分类条或侧栏卡片。 */
 		html[data-wallpaper-mode][data-fullscreen-layout] body[data-current-page="home"][data-banner-top-app-bar] #banner-wrapper {
@@ -191,11 +207,6 @@ const links = profileConfig.links.map((link) => {
 
 		html[data-wallpaper-mode][data-fullscreen-layout] body[data-current-page="home"][data-banner-top-app-bar] #main-layout {
 			top: 5rem;
-		}
-
-		html[data-wallpaper-mode] body[data-current-page="home"] #main-grid > aside,
-		html[data-wallpaper-mode] body[data-current-page="home"] #category-bar-region {
-			display: none;
 		}
 
 		/* 深色模式的手机首页：顶栏与页面背景融合，避免成为一块显眼的悬浮玻璃。 */
