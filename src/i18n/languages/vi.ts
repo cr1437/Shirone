@@ -374,4 +374,6 @@ export const vi: Translation = {
 	[Key.supportVoluntary]: "Việc ủng hộ hoàn toàn tự nguyện. Dù bạn có thể ủng hộ hay không, cảm ơn bạn đã ghé qua.",
 	[Key.supportAboutCta]: "Nếu trang này hoặc Shizako đã giúp ích cho bạn, hãy mời tôi một ly trà sữa nhé. Mọi sự ủng hộ đều rất đáng trân trọng.",
 	[Key.commonContacts]: "Liên hệ",
+	[Key.otherSites]: "Trang khác",
+	[Key.postsHeatmap]: "Bản đồ nhiệt bài đăng trong năm qua",
 };

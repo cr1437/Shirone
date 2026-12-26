@@ -9,6 +9,7 @@ import IconButton from "@components/atoms/action/IconButton.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { resolveImageAsset } from "@utils/asset-utils";
+import { getSortedPosts } from "@utils/content-utils";
 import { languageSwitchHref } from "@utils/language-utils";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
 import { url } from "@utils/url-utils";
@@ -23,6 +24,35 @@ const links = resolveNavBarLinks(navBarConfig.links);
 const currentPageKey = resolvePageKey(Astro.url);
 const avatarAsset = await resolveImageAsset(profileConfig.avatar ?? "");
 const avatarUrl = typeof avatarAsset === "string" ? avatarAsset : avatarAsset.src;
+const bannerAsset = await resolveImageAsset(siteConfig.banner.src ?? "");
+const bannerUrl = typeof bannerAsset === "string" ? bannerAsset : bannerAsset.src;
+
+const heatmapYear = new Date().getFullYear();
+const heatmapMonthFormatter = new Intl.DateTimeFormat(
+	siteConfig.lang.replace("_", "-"),
+	{ month: "short" },
+);
+const heatmapPosts = (await getSortedPosts()).map((post) => new Date(post.data.published));
+const heatmapMonths = Array.from({ length: 12 }, (_, index) => {
+	const month = (new Date().getMonth() + index) % 12;
+	const cellCounts = [0, 0, 0, 0, 0];
+	for (const published of heatmapPosts) {
+		if (published.getFullYear() !== heatmapYear || published.getMonth() !== month) continue;
+		const bucket = Math.min(4, Math.floor((published.getDate() - 1) / 7));
+		cellCounts[bucket] += 1;
+	}
+	return {
+		label: heatmapMonthFormatter.format(new Date(heatmapYear, month, 1)),
+		cells: cellCounts.map((count) => ({ level: Math.min(3, count) })),
+	};
+});
+const profileLinks = profileConfig.links
+	.filter((link) => Boolean(link.url))
+	.map((link) => {
+		const external = /^https?:/i.test(link.url);
+		const plain = /^(?:https?:|mailto:)/i.test(link.url);
+		return { ...link, href: plain ? link.url : url(link.url), external };
+	});
 
 function hrefFor(path?: string) {
 	return path ? url(path) : undefined;
@@ -49,6 +79,10 @@ function isActive(link: (typeof links)[number]): boolean {
 		</IconButton>
 		<a
 			href={url("/")}
+			data-profile-trigger
+			aria-controls="profile-popover"
+			aria-haspopup="true"
+			aria-expanded="false"
 			class="group flex h-10 shrink-0 items-center gap-2 px-2 text-[var(--on-surface)] transition whitespace-nowrap"
 		>
 			<span class="top-app-bar__brand-avatar">
@@ -114,6 +148,69 @@ function isActive(link: (typeof links)[number]): boolean {
 	</div>
 </div>
 
+<div id="profile-popover" class="profile-popover" data-profile-popover data-open="false" aria-hidden="true">
+	<div class="profile-popover__card">
+		<div class="profile-popover__banner">
+			<img src={bannerUrl} alt="" loading="lazy" decoding="async" />
+		</div>
+		<div class="profile-popover__identity">
+			<img
+				class="profile-popover__avatar"
+				src={avatarUrl}
+				alt={profileConfig.name}
+				width="88"
+				height="88"
+				loading="lazy"
+				decoding="async"
+			/>
+			<p class="profile-popover__name">{profileConfig.name}</p>
+			{profileConfig.bio && <p class="profile-popover__role">{profileConfig.bio}</p>}
+		</div>
+		{profileLinks.length > 0 && (
+			<ul class="profile-popover__social" aria-label={i18n(I18nKey.commonContacts)}>
+				{profileLinks.map((link) => (
+					<li>
+						<a
+							href={link.href}
+							title={link.name}
+							aria-label={link.name}
+							target={link.external ? "_blank" : undefined}
+							rel={link.external ? "me noopener" : "me"}
+						>
+							<Icon name={link.icon} />
+						</a>
+					</li>
+				))}
+			</ul>
+		)}
+		<div class="profile-popover__heatmap" role="img" aria-label={i18n(I18nKey.postsHeatmap)}>
+			{heatmapMonths.map((month) => (
+				<div class="profile-popover__month">
+					<span class="profile-popover__month-label">{month.label}</span>
+					<div class="profile-popover__cells">
+						{month.cells.map((cell) => (
+							<span class="profile-popover__cell" data-level={cell.level}></span>
+						))}
+					</div>
+				</div>
+			))}
+		</div>
+		<div class="profile-popover__sites">
+			<span class="profile-popover__sites-label">{i18n(I18nKey.otherSites)}</span>
+			<ul class="profile-popover__sites-list">
+				<li>
+					<a href={url("rss/")} title={i18n(I18nKey.rss)} aria-label={i18n(I18nKey.rss)} rel="me">
+						<Icon name="material-symbols:rss-feed-rounded" />
+					</a>
+				</li>
+			</ul>
+			<span class="profile-popover__sites-more" aria-hidden="true">
+				<Icon name="material-symbols:keyboard-arrow-down-rounded" />
+			</span>
+		</div>
+	</div>
+</div>
+
 <script>
 	import { resolvePageKey } from "@utils/nav-utils";
 
@@ -150,6 +247,45 @@ function isActive(link: (typeof links)[number]): boolean {
 			drawerBtn.onclick = () => {
 				document.dispatchEvent(new CustomEvent("site-drawer:toggle"));
 			};
+		}
+
+		const profileTrigger = document.querySelector<HTMLElement>("[data-profile-trigger]");
+		const profilePopover = document.querySelector<HTMLElement>("[data-profile-popover]");
+		if (profileTrigger && profilePopover && !profileTrigger.dataset.profileBound) {
+			profileTrigger.dataset.profileBound = "true";
+			let closeTimer = 0;
+			const openProfile = () => {
+				window.clearTimeout(closeTimer);
+				profilePopover.dataset.open = "true";
+				profilePopover.setAttribute("aria-hidden", "false");
+				profileTrigger.setAttribute("aria-expanded", "true");
+			};
+			const closeProfile = () => {
+				window.clearTimeout(closeTimer);
+				profilePopover.dataset.open = "false";
+				profilePopover.setAttribute("aria-hidden", "true");
+				profileTrigger.setAttribute("aria-expanded", "false");
+			};
+			const scheduleProfileClose = () => {
+				window.clearTimeout(closeTimer);
+				closeTimer = window.setTimeout(closeProfile, 200);
+			};
+			const keepOpenWithinPopover = (event: FocusEvent) => {
+				const next = event.relatedTarget;
+				if (next instanceof Node && profilePopover.contains(next)) return;
+				scheduleProfileClose();
+			};
+			profileTrigger.addEventListener("mouseenter", openProfile);
+			profileTrigger.addEventListener("focus", openProfile);
+			profileTrigger.addEventListener("mouseleave", scheduleProfileClose);
+			profileTrigger.addEventListener("focusout", keepOpenWithinPopover);
+			profilePopover.addEventListener("mouseenter", openProfile);
+			profilePopover.addEventListener("mouseleave", scheduleProfileClose);
+			profilePopover.addEventListener("focusin", openProfile);
+			profilePopover.addEventListener("focusout", keepOpenWithinPopover);
+			document.addEventListener("keydown", (event) => {
+				if (event.key === "Escape") closeProfile();
+			});
 		}
 
 		syncTopAppBarNavigation();
@@ -415,5 +551,238 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 
 	.top-app-bar__submenu-item.top-app-bar__nav-link--active::after {
 		display: none;
+	}
+
+	/* 电脑端顶栏名字悬停资料卡：位置、尺寸和十二个月热力格与参考站一致。 */
+	.profile-popover {
+		position: fixed;
+		top: 4.75rem;
+		left: max(0.75rem, calc((100vw - var(--page-width, 90rem)) / 2 + 0.75rem));
+		z-index: 60;
+		width: min(21.25rem, 100vw - 1.5rem);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(-0.4rem);
+		transition:
+			opacity var(--m3e-duration-short) var(--m3e-easing-standard),
+			transform var(--m3e-duration-short) var(--m3e-easing-standard),
+			visibility 0s linear var(--m3e-duration-short);
+	}
+
+	.profile-popover[data-open="true"] {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transform: translateY(0);
+		transition:
+			opacity var(--m3e-duration-short) var(--m3e-easing-standard),
+			transform var(--m3e-duration-short) var(--m3e-easing-standard),
+			visibility 0s;
+	}
+
+	.profile-popover__card {
+		overflow: hidden;
+		border: 1px solid var(--outline-variant);
+		border-radius: var(--shape-corner-xl);
+		background:
+			linear-gradient(var(--surface-container-lowest), var(--surface-container-lowest)),
+			var(--page-bg);
+		box-shadow: var(--m3e-elevation-3);
+	}
+
+	.profile-popover__banner {
+		height: 7.5rem;
+		overflow: hidden;
+	}
+
+	.profile-popover__banner img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center;
+	}
+
+	.profile-popover__identity {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 0 1.25rem;
+		text-align: center;
+	}
+
+	.profile-popover__avatar {
+		width: 5.5rem;
+		height: 5.5rem;
+		margin-top: -2.9rem;
+		border: 3px solid var(--surface-container-lowest);
+		border-radius: var(--shape-corner-full);
+		object-fit: cover;
+		background: var(--surface-container);
+	}
+
+	.profile-popover__name {
+		margin: 0.85rem 0 0;
+		color: var(--on-surface);
+		font: 800 1.15rem/1.3 var(--font-sans);
+		letter-spacing: 0.01em;
+	}
+
+	.profile-popover__role {
+		margin: 0.3rem 0 0;
+		color: var(--on-surface-variant);
+		font: 0.75rem/1.5 var(--font-sans);
+	}
+
+	.profile-popover__social {
+		display: flex;
+		justify-content: center;
+		gap: 1.5rem;
+		margin: 1.1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.profile-popover__social li { display: flex; }
+
+	.profile-popover__social a {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border-radius: var(--shape-corner-full);
+		color: var(--on-surface);
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.profile-popover__social a:hover,
+	.profile-popover__social a:focus-visible { color: var(--primary); }
+
+	.profile-popover__social a:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 3px;
+	}
+
+	.profile-popover__social a :global(svg) {
+		display: block;
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+
+	.profile-popover__heatmap {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 0.3rem;
+		margin: 1.15rem 1.1rem 0;
+		padding-top: 1.1rem;
+		border-top: 1px solid var(--outline-variant);
+	}
+
+	.profile-popover__month {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+		gap: 0.28rem;
+	}
+
+	.profile-popover__month-label {
+		overflow: hidden;
+		color: var(--on-surface-variant);
+		font: 0.6rem/1 var(--font-sans);
+		text-align: center;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.profile-popover__cells {
+		display: flex;
+		flex-direction: column;
+		gap: 0.28rem;
+	}
+
+	.profile-popover__cell {
+		width: 100%;
+		aspect-ratio: 1;
+		border-radius: var(--shape-corner-xs);
+		background: color-mix(in oklab, var(--on-surface) 10%, transparent);
+	}
+
+	.profile-popover__cell[data-level="1"] { background: color-mix(in oklab, var(--on-surface) 24%, transparent); }
+	.profile-popover__cell[data-level="2"] { background: color-mix(in oklab, var(--on-surface) 42%, transparent); }
+	.profile-popover__cell[data-level="3"] { background: color-mix(in oklab, var(--on-surface) 68%, transparent); }
+
+	.profile-popover__sites {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 1.1rem 0.9rem 0.9rem;
+		padding: 0.6rem 0.85rem;
+		border-radius: var(--shape-corner-l);
+		background:
+			linear-gradient(var(--surface-container), var(--surface-container)),
+			var(--page-bg);
+	}
+
+	.profile-popover__sites-label {
+		color: var(--on-surface);
+		font: 600 0.78rem/1.4 var(--font-sans);
+	}
+
+	.profile-popover__sites-list {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0 0 0 auto;
+		padding: 0;
+		list-style: none;
+	}
+
+	.profile-popover__sites-list a {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: var(--shape-corner-full);
+		background:
+			linear-gradient(var(--surface-container-lowest), var(--surface-container-lowest)),
+			var(--page-bg);
+		color: var(--on-surface);
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.profile-popover__sites-list a:hover,
+	.profile-popover__sites-list a:focus-visible { color: var(--primary); }
+
+	.profile-popover__sites-list a :global(svg) {
+		display: block;
+		width: 1rem;
+		height: 1rem;
+	}
+
+	.profile-popover__sites-more {
+		display: inline-flex;
+		align-items: center;
+		color: var(--on-surface-variant);
+	}
+
+	.profile-popover__sites-more :global(svg) {
+		display: block;
+		width: 1.1rem;
+		height: 1.1rem;
+	}
+
+	@media (max-width: 1023.98px) {
+		.profile-popover { display: none; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.profile-popover,
+		.profile-popover[data-open="true"] {
+			transform: none;
+			transition: none;
+		}
 	}
 </style>

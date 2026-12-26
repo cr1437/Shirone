@@ -371,4 +371,6 @@ export const ja: Translation = {
 	[Key.supportVoluntary]: "支援は完全に任意です。支援できる方もできない方も、ご訪問ありがとうございます。",
 	[Key.supportAboutCta]: "このサイトや Shizako がお役に立てたなら、ミルクティーをごちそういただけると嬉しいです。一つひとつの支援を大切にします。",
 	[Key.commonContacts]: "連絡先",
+	[Key.otherSites]: "他のサイト",
+	[Key.postsHeatmap]: "過去1年間の投稿ヒートマップ",
 };

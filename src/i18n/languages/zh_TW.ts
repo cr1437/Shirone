@@ -361,4 +361,6 @@ export const zh_TW: Translation = {
 	[Key.supportVoluntary]: "支持完全自願，請量力而行。無論是否支持，都謝謝你的到來。",
 	[Key.supportAboutCta]: "如果這個小站或 Shizako 幫到了你，歡迎請我喝一杯奶茶。每一份支持都會被認真記住。",
 	[Key.commonContacts]: "常用聯絡方式",
+	[Key.otherSites]: "其他站點",
+	[Key.postsHeatmap]: "近一年發文熱力圖",
 };

@@ -372,4 +372,6 @@ export const en: Translation = {
 	[Key.supportVoluntary]: "Supporting is completely voluntary. Whether you can give or not, thank you for being here.",
 	[Key.supportAboutCta]: "If this site or Shizako has helped you, you're welcome to buy me a cup of milk tea. Every bit of support is truly appreciated.",
 	[Key.commonContacts]: "Common contacts",
+	[Key.otherSites]: "Other sites",
+	[Key.postsHeatmap]: "Posting heatmap for the past year",
 };

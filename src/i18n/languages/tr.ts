@@ -376,4 +376,6 @@ export const tr: Translation = {
 	[Key.supportVoluntary]: "Destek tamamen gönüllüdür. Destek veremeseniz de burada olduğunuz için teşekkürler.",
 	[Key.supportAboutCta]: "Bu site veya Shizako size yardımcı olduysa, bana bir bardak süt çayı ısmarlayabilirsiniz. Her destek içtenlikle değerlidir.",
 	[Key.commonContacts]: "İletişim",
+	[Key.otherSites]: "Diğer siteler",
+	[Key.postsHeatmap]: "Son bir yılın gönderi yoğunluk haritası",
 };
