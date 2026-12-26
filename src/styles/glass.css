@@ -102,11 +102,11 @@ html[data-surface-style="glass"] .m3-tooltip__tip {
 	background: color-mix(in oklab, var(--inverse-surface) 85%, transparent);
 }
 
-/* ---------- 3.7 侧边抽屉（导航侧边栏）：玻璃面板 ---------- */
+/* ---------- 3.7 侧边抽屉（导航侧边栏）：实感低玻璃面板 ---------- */
 html[data-surface-style="glass"] .site-drawer__panel {
-	background: var(--float-panel-bg);
-	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-	backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+	background: color-mix(in srgb, var(--page-bg) 96%, transparent);
+	-webkit-backdrop-filter: blur(8px) saturate(115%);
+	backdrop-filter: blur(8px) saturate(115%);
 }
 
 /* ----------3.8控件补齐：outlined 输入 /卡片、实底强调控件 →玻璃 ---------- */

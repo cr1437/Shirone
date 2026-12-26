@@ -209,13 +209,6 @@ const links = profileConfig.links.map((link) => {
 			top: 5rem;
 		}
 
-		/* 深色模式的手机首页：顶栏与页面背景融合，避免成为一块显眼的悬浮玻璃。 */
-		html.dark[data-wallpaper-mode] body[data-current-page="home"][data-banner-top-app-bar] .top-app-bar {
-			border-color: transparent;
-			background: color-mix(in oklab, var(--page-bg) 82%, transparent);
-			box-shadow: none;
-			-webkit-backdrop-filter: blur(8px);
-			backdrop-filter: blur(8px);
-		}
+		/* 深色模式的手机首页顶栏：统一走方案 A 低玻璃规则，不再使用专属半透明覆盖 */
 	}
 </style>

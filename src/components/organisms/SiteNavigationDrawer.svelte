@@ -180,7 +180,11 @@ let drawerEl: HTMLElement | undefined = $state();
 		width: 288px
 		max-width: 74vw
 		box-sizing: border-box
-		background: var(--surface-container-low)
+		background: unquote("color-mix(in srgb, var(--page-bg) 96%, transparent)")
+		-webkit-backdrop-filter: blur(8px)
+		backdrop-filter: blur(8px)
+		border-right: 1px solid unquote("color-mix(in oklab, var(--outline-variant) 65%, transparent)")
+		box-shadow: 8px 0 24px -12px rgba(0, 0, 0, 0.18)
 		color: var(--on-surface)
 		border-radius: 0 var(--shape-corner-l) var(--shape-corner-l) 0
 		transform: translateX(-100%)

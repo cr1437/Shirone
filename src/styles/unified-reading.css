@@ -53,11 +53,5 @@ html[data-wallpaper-mode] body #category-bar-region {
 		top: 5rem;
 	}
 
-	html.dark[data-wallpaper-mode] body #navbar {
-		border-color: transparent;
-		background: color-mix(in oklab, var(--page-bg) 82%, transparent);
-		box-shadow: none;
-		-webkit-backdrop-filter: blur(8px);
-		backdrop-filter: blur(8px);
-	}
+	/* 手机深色顶栏统一交给 TopAppBar.astro 的方案 A 规则，不再用 #navbar 覆盖透明度与边框 */
 }
