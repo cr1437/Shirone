@@ -101,6 +101,15 @@ function isActive(link: (typeof links)[number]): boolean {
 		>
 			<Icon name="material-symbols:translate" class="text-[1.25rem]"></Icon>
 		</IconButton>
+		<span class="flex shrink-0 lg:hidden">
+			<IconButton
+				id="mobile-rss-link"
+				href={url("rss/")}
+				label={i18n(I18nKey.rss)}
+			>
+				<Icon name="material-symbols:rss-feed-rounded" class="text-[1.25rem]"></Icon>
+			</IconButton>
+		</span>
 		<LightDarkSwitch client:only="svelte"></LightDarkSwitch>
 	</div>
 </div>

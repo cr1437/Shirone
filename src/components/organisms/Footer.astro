@@ -15,7 +15,6 @@ import packageMetadata from "../../../package.json";
 
 const currentYear = new Date().getFullYear();
 const links = [
-	{ label: "RSS", href: url("rss/") },
 	{ label: "Atom", href: url("atom/") },
 	{ label: "Sitemap", href: url("sitemap-index.xml"), external: true },
 ];
@@ -37,14 +36,22 @@ const poweredBy = [
 			]
 		: []),
 ];
-const contacts = profileConfig.links
-	.filter((link) => /^(?:https?:|mailto:)/i.test(link.url))
-	.map((link) => ({
-		label: link.name,
-		href: link.url,
-		icon: link.icon,
-		external: /^https?:/i.test(link.url),
-	}));
+const contacts = [
+	...profileConfig.links
+		.filter((link) => /^(?:https?:|mailto:)/i.test(link.url))
+		.map((link) => ({
+			label: link.name,
+			href: link.url,
+			icon: link.icon,
+			external: /^https?:/i.test(link.url),
+		})),
+	{
+		label: i18n(I18nKey.rss),
+		href: url("rss/"),
+		icon: "material-symbols:rss-feed-rounded",
+		external: false,
+	},
+];
 
 let customFooterHtml = "";
 if (footerConfig.enable) {

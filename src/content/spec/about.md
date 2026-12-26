@@ -23,4 +23,8 @@
 
 - GitHub：[@cr1437](https://github.com/cr1437)
 - Bilibili：[空间主页](https://space.bilibili.com/2101448217)
-- 邮箱：<churan1437@outlook.com>
+- 邮箱：<churan1437@qq.com>
+
+## ✦ 申请友链
+
+欢迎交换友链，请发送邮件至 [churan1437@qq.com](mailto:churan1437@qq.com)，并附上站点名称、链接、头像和简介。

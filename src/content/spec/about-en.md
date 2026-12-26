@@ -22,4 +22,8 @@ An Android app developer, currently in high school.
 
 - GitHub: [@cr1437](https://github.com/cr1437)
 - Bilibili: [Profile](https://space.bilibili.com/2101448217)
-- Email: <churan1437@outlook.com>
+- Email: <churan1437@qq.com>
+
+## ✦ Friend links
+
+Link exchange is welcome. Email [churan1437@qq.com](mailto:churan1437@qq.com) with your site name, URL, avatar, and a short description.

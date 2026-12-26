@@ -28,7 +28,7 @@ export const profileConfig: ProfileConfig = withUserConfig("profile", {
 		{
 			name: "Email",
 			icon: "material-symbols:mail-outline-rounded",
-			url: "mailto:churan1437@outlook.com",
+			url: "mailto:churan1437@qq.com",
 		},
 		{
 			name: i18n(I18nKey.support),

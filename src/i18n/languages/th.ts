@@ -14,7 +14,7 @@ export const th: Translation = {
 
 	[Key.friends]: "เพื่อน",
 	[Key.friendsNoResults]: "ไม่พบเพื่อนที่ตรงกับตัวกรอง",
-	[Key.friendsBanner]: "ยินดีแลกลิงก์ ดูวิธีสมัครได้ที่หน้าเกี่ยวกับ",
+	[Key.friendsBanner]: "ยินดีแลกลิงก์ — สมัครได้โดยส่งอีเมลไปที่ churan1437@qq.com",
 	[Key.friendsCount]: "ลิงก์",
 	[Key.friendsCounts]: "ลิงก์",
 

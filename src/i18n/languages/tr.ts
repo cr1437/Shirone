@@ -14,8 +14,7 @@ export const tr: Translation = {
 
 	[Key.friends]: "Arkadaşlar",
 	[Key.friendsNoResults]: "Filtrelerle eşleşen arkadaş yok",
-	[Key.friendsBanner]:
-		"Bağlantı takası yapabilirsiniz — ayrıntılar için Hakkında sayfasına bakın.",
+	[Key.friendsBanner]: "Bağlantı değişimi memnuniyetle karşılanır — başvurmak için churan1437@qq.com adresine e-posta gönderin.",
 	[Key.friendsCount]: "arkadaş",
 	[Key.friendsCounts]: "arkadaş",
 
