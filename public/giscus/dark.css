@@ -95,10 +95,9 @@ main {
 	overflow: visible;
 }
 
-.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-tabs {
-	border-bottom: 0 !important;
-	background: transparent !important;
-	padding: 0 0 0.55rem;
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-tabs,
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea-extras {
+	display: none !important;
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-tabs > div:first-child {
@@ -133,16 +132,16 @@ main {
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-write {
-	border: 1px solid var(--color-border-default);
-	border-radius: 16px;
+	border: 1px solid rgba(158, 209, 192, 0.26);
+	border-radius: 18px;
 	overflow: hidden;
-	background: var(--color-canvas-default);
+	background: rgba(158, 209, 192, 0.075);
 	transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-write:focus-within {
 	border-color: var(--color-accent-fg);
-	box-shadow: 0 0 0 2px rgba(158, 209, 192, 0.15);
+	box-shadow: 0 0 0 2px rgba(158, 209, 192, 0.16);
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea {

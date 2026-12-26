@@ -68,8 +68,8 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 		inputPosition: "bottom",
 		/** 明暗两套 giscus 主题（giscus 主题键或自定义主题 CSS URL），跟随站点明暗切换 */
 		theme: {
-			light: "https://www.churan.online/giscus/light.css?v=3",
-			dark: "https://www.churan.online/giscus/dark.css?v=3",
+			light: "https://www.churan.online/giscus/light.css?v=4",
+			dark: "https://www.churan.online/giscus/dark.css?v=4",
 		},
 		/** 评论语言："auto"（跟随站点）| giscus 语言码（如 "zh-CN"、"en"） */
 		lang: "auto",
