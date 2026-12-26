@@ -363,4 +363,5 @@ export const zh_CN: Translation = {
 	[Key.commonContacts]: "常用联系方式",
 	[Key.otherSites]: "其他站点",
 	[Key.postsHeatmap]: "近一年发帖热力图",
+	[Key.heatmapNoPosts]: "这段时间没有文章",
 };

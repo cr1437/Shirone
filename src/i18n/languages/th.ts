@@ -362,4 +362,5 @@ export const th: Translation = {
 	[Key.commonContacts]: "ช่องทางติดต่อ",
 	[Key.otherSites]: "เว็บไซต์อื่น",
 	[Key.postsHeatmap]: "แผนที่ความร้อนการโพสต์ในรอบปีที่ผ่านมา",
+	[Key.heatmapNoPosts]: "ไม่มีโพสต์ในช่วงนี้",
 };

@@ -373,4 +373,5 @@ export const ko: Translation = {
 	[Key.commonContacts]: "연락처",
 	[Key.otherSites]: "다른 사이트",
 	[Key.postsHeatmap]: "지난 1년간 게시물 활동 히트맵",
+	[Key.heatmapNoPosts]: "이 기간에 게시물이 없습니다",
 };

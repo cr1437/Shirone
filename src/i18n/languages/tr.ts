@@ -378,4 +378,5 @@ export const tr: Translation = {
 	[Key.commonContacts]: "İletişim",
 	[Key.otherSites]: "Diğer siteler",
 	[Key.postsHeatmap]: "Son bir yılın gönderi yoğunluk haritası",
+	[Key.heatmapNoPosts]: "Bu dönemde gönderi yok",
 };

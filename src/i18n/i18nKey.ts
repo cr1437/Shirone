@@ -368,5 +368,6 @@ enum I18nKey {
 	commonContacts = "commonContacts",
 	otherSites = "otherSites",
 	postsHeatmap = "postsHeatmap",
+	heatmapNoPosts = "heatmapNoPosts",
 }
 export default I18nKey;

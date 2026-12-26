@@ -28,10 +28,13 @@ const bannerAsset = await resolveImageAsset(siteConfig.banner.src ?? "");
 const bannerUrl = typeof bannerAsset === "string" ? bannerAsset : bannerAsset.src;
 
 const heatmapYear = new Date().getFullYear();
-const heatmapMonthFormatter = new Intl.DateTimeFormat(
-	siteConfig.lang.replace("_", "-"),
-	{ month: "short" },
-);
+const heatmapLocale = siteConfig.lang.replace("_", "-");
+const heatmapMonthFormatter = new Intl.DateTimeFormat(heatmapLocale, { month: "short" });
+const heatmapRangeFormatter = new Intl.DateTimeFormat(heatmapLocale, {
+	year: "numeric",
+	month: "short",
+	day: "numeric",
+});
 const heatmapPosts = (await getSortedPosts()).map((post) => new Date(post.data.published));
 const heatmapMonths = Array.from({ length: 12 }, (_, index) => {
 	const month = (new Date().getMonth() + index) % 12;
@@ -41,9 +44,27 @@ const heatmapMonths = Array.from({ length: 12 }, (_, index) => {
 		const bucket = Math.min(4, Math.floor((published.getDate() - 1) / 7));
 		cellCounts[bucket] += 1;
 	}
+	const daysInMonth = new Date(heatmapYear, month + 1, 0).getDate();
 	return {
 		label: heatmapMonthFormatter.format(new Date(heatmapYear, month, 1)),
-		cells: cellCounts.map((count) => ({ level: Math.min(3, count) })),
+		cells: cellCounts.map((count, bucket) => {
+			const startDay = bucket * 7 + 1;
+			const endDay = Math.min(daysInMonth, startDay + 6);
+			if (startDay > daysInMonth) {
+				return { level: 0, tooltip: i18n(I18nKey.heatmapNoPosts) };
+			}
+			const range = heatmapRangeFormatter.formatRange(
+				new Date(heatmapYear, month, startDay),
+				new Date(heatmapYear, month, endDay),
+			);
+			return {
+				level: Math.min(3, count),
+				tooltip:
+					count === 0
+						? `${range} · ${i18n(I18nKey.heatmapNoPosts)}`
+						: `${range} · ${count} ${i18n(count === 1 ? I18nKey.postCount : I18nKey.postsCount)}`,
+			};
+		}),
 	};
 });
 const profileLinks = profileConfig.links
@@ -183,13 +204,19 @@ function isActive(link: (typeof links)[number]): boolean {
 				))}
 			</ul>
 		)}
-		<div class="profile-popover__heatmap" role="img" aria-label={i18n(I18nKey.postsHeatmap)}>
+		<div class="profile-popover__heatmap" role="group" aria-label={i18n(I18nKey.postsHeatmap)}>
 			{heatmapMonths.map((month) => (
 				<div class="profile-popover__month">
 					<span class="profile-popover__month-label">{month.label}</span>
 					<div class="profile-popover__cells">
 						{month.cells.map((cell) => (
-							<span class="profile-popover__cell" data-level={cell.level}></span>
+							<button
+								type="button"
+								class="profile-popover__cell"
+								data-level={cell.level}
+								data-tooltip={cell.tooltip}
+								aria-label={cell.tooltip}
+							></button>
 						))}
 					</div>
 				</div>
@@ -210,6 +237,7 @@ function isActive(link: (typeof links)[number]): boolean {
 		</div>
 	</div>
 </div>
+<div id="profile-heatmap-tooltip" class="profile-heatmap-tooltip" data-profile-tooltip role="tooltip" hidden></div>
 
 <script>
 	import { resolvePageKey } from "@utils/nav-utils";
@@ -254,6 +282,41 @@ function isActive(link: (typeof links)[number]): boolean {
 		if (profileTrigger && profilePopover && !profileTrigger.dataset.profileBound) {
 			profileTrigger.dataset.profileBound = "true";
 			let closeTimer = 0;
+			const heatmapCells = Array.from(
+				profilePopover.querySelectorAll<HTMLElement>(".profile-popover__cell"),
+			);
+			const heatmapTooltip = document.querySelector<HTMLElement>("[data-profile-tooltip]");
+			let activeCell: HTMLElement | null = null;
+			const hideHeatmapTooltip = () => {
+				if (heatmapTooltip) {
+					heatmapTooltip.hidden = true;
+					heatmapTooltip.textContent = "";
+					heatmapTooltip.style.removeProperty("left");
+					heatmapTooltip.style.removeProperty("top");
+				}
+				activeCell?.removeAttribute("aria-describedby");
+				activeCell = null;
+			};
+			const showHeatmapTooltip = (cell: HTMLElement) => {
+				if (!heatmapTooltip) return;
+				if (activeCell && activeCell !== cell) {
+					activeCell.removeAttribute("aria-describedby");
+				}
+				activeCell = cell;
+				heatmapTooltip.textContent = cell.dataset.tooltip || "";
+				heatmapTooltip.hidden = false;
+				cell.setAttribute("aria-describedby", "profile-heatmap-tooltip");
+				const rect = cell.getBoundingClientRect();
+				const tooltipRect = heatmapTooltip.getBoundingClientRect();
+				const left = Math.min(
+					window.innerWidth - tooltipRect.width - 8,
+					Math.max(8, rect.left + rect.width / 2 - tooltipRect.width / 2),
+				);
+				let top = rect.top - tooltipRect.height - 8;
+				if (top < 8) top = rect.bottom + 8;
+				heatmapTooltip.style.left = `${Math.round(left)}px`;
+				heatmapTooltip.style.top = `${Math.round(top)}px`;
+			};
 			const openProfile = () => {
 				window.clearTimeout(closeTimer);
 				profilePopover.dataset.open = "true";
@@ -262,6 +325,7 @@ function isActive(link: (typeof links)[number]): boolean {
 			};
 			const closeProfile = () => {
 				window.clearTimeout(closeTimer);
+				hideHeatmapTooltip();
 				profilePopover.dataset.open = "false";
 				profilePopover.setAttribute("aria-hidden", "true");
 				profileTrigger.setAttribute("aria-expanded", "false");
@@ -283,6 +347,13 @@ function isActive(link: (typeof links)[number]): boolean {
 			profilePopover.addEventListener("mouseleave", scheduleProfileClose);
 			profilePopover.addEventListener("focusin", openProfile);
 			profilePopover.addEventListener("focusout", keepOpenWithinPopover);
+			for (const cell of heatmapCells) {
+				cell.addEventListener("pointerenter", () => showHeatmapTooltip(cell));
+				cell.addEventListener("focus", () => showHeatmapTooltip(cell));
+				cell.addEventListener("pointerleave", hideHeatmapTooltip);
+				cell.addEventListener("blur", hideHeatmapTooltip);
+				cell.addEventListener("click", () => showHeatmapTooltip(cell));
+			}
 			document.addEventListener("keydown", (event) => {
 				if (event.key === "Escape") closeProfile();
 			});
@@ -703,15 +774,61 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	}
 
 	.profile-popover__cell {
+		--heat-empty: #ebedf0;
+		--heat-1: #9be9a8;
+		--heat-2: #40c463;
+		--heat-3: #216e39;
+
+		display: block;
 		width: 100%;
+		min-width: 0;
 		aspect-ratio: 1;
+		padding: 0;
+		border: 0;
 		border-radius: var(--shape-corner-xs);
-		background: color-mix(in oklab, var(--on-surface) 10%, transparent);
+		background: var(--heat-empty);
+		cursor: pointer;
+		transition:
+			transform 120ms var(--m3e-easing-standard),
+			filter 120ms var(--m3e-easing-standard);
 	}
 
-	.profile-popover__cell[data-level="1"] { background: color-mix(in oklab, var(--on-surface) 24%, transparent); }
-	.profile-popover__cell[data-level="2"] { background: color-mix(in oklab, var(--on-surface) 42%, transparent); }
-	.profile-popover__cell[data-level="3"] { background: color-mix(in oklab, var(--on-surface) 68%, transparent); }
+	:global(html.dark) .profile-popover__cell {
+		--heat-empty: #21262d;
+		--heat-1: #0e4429;
+		--heat-2: #26a641;
+		--heat-3: #39d353;
+	}
+
+	.profile-popover__cell[data-level="1"] { background: var(--heat-1); }
+	.profile-popover__cell[data-level="2"] { background: var(--heat-2); }
+	.profile-popover__cell[data-level="3"] { background: var(--heat-3); }
+
+	.profile-popover__cell:hover,
+	.profile-popover__cell:focus-visible {
+		position: relative;
+		z-index: 1;
+		outline: 2px solid var(--primary);
+		outline-offset: 1px;
+		transform: scale(1.18);
+	}
+
+	.profile-heatmap-tooltip {
+		position: fixed;
+		z-index: 70;
+		max-width: min(22rem, calc(100vw - 1rem));
+		padding: 0.35rem 0.55rem;
+		border-radius: var(--shape-corner-s);
+		background: var(--inverse-surface);
+		color: var(--inverse-on-surface);
+		box-shadow: var(--m3e-elevation-2);
+		font: var(--m3e-type-label-small);
+		line-height: 1.4;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
+	.profile-heatmap-tooltip[hidden] { display: none; }
 
 	.profile-popover__sites {
 		display: flex;

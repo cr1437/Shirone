@@ -374,4 +374,5 @@ export const en: Translation = {
 	[Key.commonContacts]: "Common contacts",
 	[Key.otherSites]: "Other sites",
 	[Key.postsHeatmap]: "Posting heatmap for the past year",
+	[Key.heatmapNoPosts]: "No posts in this period",
 };

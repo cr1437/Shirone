@@ -376,4 +376,5 @@ export const vi: Translation = {
 	[Key.commonContacts]: "Liên hệ",
 	[Key.otherSites]: "Trang khác",
 	[Key.postsHeatmap]: "Bản đồ nhiệt bài đăng trong năm qua",
+	[Key.heatmapNoPosts]: "Không có bài đăng trong thời gian này",
 };

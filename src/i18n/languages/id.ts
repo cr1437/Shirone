@@ -379,4 +379,5 @@ export const id: Translation = {
 	[Key.commonContacts]: "Kontak",
 	[Key.otherSites]: "Situs lain",
 	[Key.postsHeatmap]: "Peta panas postingan selama setahun terakhir",
+	[Key.heatmapNoPosts]: "Tidak ada postingan pada periode ini",
 };

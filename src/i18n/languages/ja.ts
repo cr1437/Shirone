@@ -373,4 +373,5 @@ export const ja: Translation = {
 	[Key.commonContacts]: "連絡先",
 	[Key.otherSites]: "他のサイト",
 	[Key.postsHeatmap]: "過去1年間の投稿ヒートマップ",
+	[Key.heatmapNoPosts]: "この期間に投稿はありません",
 };
