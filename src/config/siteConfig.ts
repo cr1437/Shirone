@@ -60,24 +60,13 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 		},
 		homeText: {
 			enable: true,
-			title: IS_EN_BUILD ? "Churan's Blog" : "初然的小站",
+			title: IS_EN_BUILD ? "Churan's Blog" : "初然的博客",
+			// 首页副标题固定为单句展示，不再打字/切换（typewriter.enable = false）
 			subtitle: IS_EN_BUILD
-				? [
-						"Even if only the last page of the world remains, I'll write your name in the ending.",
-						"Idiot... it's not like I'd be happy just because you praised me!",
-						"Youth is a lie; it is evil.",
-						"Onii-chan, cola and chips!",
-						"This world is cruel, but it is also beautiful.",
-					]
-				: [
-						"就算世界只剩最后一页，我也要在结局写上你的名字",
-						"混蛋，就算你夸我我也不会高兴的！",
-						"青春是谎言，是邪恶",
-						"欧尼酱，可乐和薯片！",
-						"这个世界是残酷的，但也很美丽",
-					],
+				? "The lucid see the boundary; the doers cross it."
+				: "清醒者看见边界，行动者越过边界",
 			typewriter: {
-				enable: true,
+				enable: false,
 				speed: 100,
 				deleteSpeed: 50,
 				pauseTime: 2000,

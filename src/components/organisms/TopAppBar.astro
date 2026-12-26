@@ -471,6 +471,7 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 			background-color var(--m3e-duration-medium) var(--m3e-easing-standard),
 			border-color var(--m3e-duration-medium) var(--m3e-easing-standard),
 			box-shadow var(--m3e-duration-medium) var(--m3e-easing-standard),
+			backdrop-filter var(--m3e-duration-medium) var(--m3e-easing-standard),
 			color var(--m3e-duration-short) var(--m3e-easing-standard);
 	}
 
@@ -490,17 +491,30 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 		background: var(--top-app-bar-bg-scrolled);
 	}
 
-	/* 压在壁纸上时：与主界面三颗社交圆钮完全同款的透明玻璃 + 白色前景 */
+	/* 压在壁纸上时：轻量暗色薄纱（弱模糊、弱边框、无高光），避免明显玻璃块感 */
 	.top-app-bar--transparent {
-		background: rgba(255, 255, 255, 0.18);
-		border-color: rgba(255, 255, 255, 0.42);
-		box-shadow:
-			0 0.5rem 1.5rem rgba(0, 0, 0, 0.2),
-			inset 0 1px 0 rgba(255, 255, 255, 0.32);
-		color: white;
-		--on-surface: white;
-		--on-surface-variant: rgba(255, 255, 255, 0.9);
-		--primary: white;
+		background: rgba(16, 20, 28, 0.3);
+		-webkit-backdrop-filter: blur(6px) saturate(120%);
+		backdrop-filter: blur(6px) saturate(120%);
+		border-color: rgba(255, 255, 255, 0.08);
+		box-shadow: 0 4px 20px -10px rgba(0, 0, 0, 0.16);
+		color: rgba(255, 255, 255, 0.96);
+		--on-surface: #ffffff;
+		--on-surface-variant: rgba(255, 255, 255, 0.86);
+		--primary: #ffffff;
+	}
+
+	.top-app-bar--transparent .top-app-bar__nav-link {
+		border-radius: var(--shape-corner-full);
+	}
+
+	.top-app-bar--transparent .top-app-bar__nav-link--active:not(.top-app-bar__submenu-item) {
+		background: rgba(255, 255, 255, 0.12);
+		color: #ffffff;
+	}
+
+	.top-app-bar--transparent .top-app-bar__nav-link--active:not(.top-app-bar__submenu-item)::after {
+		content: none;
 	}
 
 			:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded) {

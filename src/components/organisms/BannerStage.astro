@@ -20,7 +20,7 @@ const normalizedDescription = description.trim();
 const initialSupportingText =
 	normalizedDescription !== normalizedTitle ? normalizedDescription : "";
 const initialDate = date.trim();
-const homeTitle = profileConfig.name;
+const homeTitle = siteConfig.banner.homeText.title.trim() || profileConfig.name;
 const initialCopyMode =
 	page === "home" ? "home" : page && normalizedTitle ? "context" : "none";
 const initialLabel =
@@ -81,14 +81,21 @@ const optimizeBannerImage = async (
 	};
 };
 
-// 全站唯一固定壁纸：构建期只优化这一张图
-const bannerImage = await optimizeBannerImage(siteConfig.banner.src.trim());
+// 背景壁纸池：每次完整打开页面随机抽取一张（避免与上次重复），本次浏览期间保持不变
+const BANNER_POOL = [
+	"assets/images/wallpaper/wallpaper-01.jpg",
+	"assets/images/wallpaper/wallpaper-02.jpg",
+	"assets/images/wallpaper/wallpaper-03.jpg",
+	"assets/images/wallpaper/wallpaper-04.png",
+	"assets/images/wallpaper/wallpaper-05.png",
+];
+const bannerVariants = await Promise.all(
+	BANNER_POOL.map((src) => optimizeBannerImage(src)),
+);
+// SSR 默认首图（无 JS 时兜底），首屏内联脚本会在首次绘制前替换为本次抽中的壁纸
+const bannerImage =
+	bannerVariants[0] ?? (await optimizeBannerImage(siteConfig.banner.src.trim()));
 const hasBannerImage = Boolean(bannerImage.fallback);
-const profileAvatarAsset = await resolveImageAsset(profileConfig.avatar ?? "");
-const profileAvatarUrl =
-	typeof profileAvatarAsset === "string"
-		? profileAvatarAsset
-		: profileAvatarAsset.src;
 
 const dimOpacity = Math.min(Math.max(siteConfig.banner.dim.opacity, 0), 1);
 const rawSubtitles = siteConfig.banner.homeText.subtitle;
@@ -110,6 +117,7 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 	data-copy-mode={initialCopyMode}
 	data-context-motion="idle"
 	data-banner-has-image={String(hasBannerImage)}
+	data-banner-variants={JSON.stringify(bannerVariants)}
 	data-position={siteConfig.banner.position ?? "center"}
 	data-home-title={homeTitle}
 	data-home-subtitles={JSON.stringify(subtitleArray)}
@@ -139,24 +147,69 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 				style={`object-position: ${siteConfig.banner.position ?? "center"};`}
 			/>
 		</picture>
+		<script is:inline>
+			(function () {
+				var root = document.getElementById("banner-wrapper");
+				if (!root || root.dataset.bannerPicked === "true") return;
+				var variants;
+				try {
+					variants = JSON.parse(root.dataset.bannerVariants || "[]");
+				} catch (e) {
+					return;
+				}
+				if (!Array.isArray(variants) || variants.length === 0) return;
+
+				var storageKey = "churan-last-banner-index";
+				var index = 0;
+				try {
+					var last = Number(window.localStorage.getItem(storageKey));
+					if (
+						variants.length > 1 &&
+						Number.isInteger(last) &&
+						last >= 0 &&
+						last < variants.length
+					) {
+						var pool = [];
+						for (var i = 0; i < variants.length; i++) {
+							if (i !== last) pool.push(i);
+						}
+						index = pool[Math.floor(Math.random() * pool.length)];
+					} else {
+						index = Math.floor(Math.random() * variants.length);
+					}
+					window.localStorage.setItem(storageKey, String(index));
+				} catch (e) {
+					index = Math.floor(Math.random() * variants.length);
+				}
+
+				var variant = variants[index];
+				if (!variant || !variant.fallback) return;
+				var picture = root.querySelector(".banner-stage__media picture");
+				if (!picture) return;
+				var sources = picture.querySelectorAll("source");
+				for (var s = 0; s < sources.length; s++) {
+					var type = sources[s].getAttribute("type");
+					if (type === "image/avif" && variant.avifSrcset) {
+						sources[s].setAttribute("srcset", variant.avifSrcset);
+					} else if (type === "image/webp" && variant.webpSrcset) {
+						sources[s].setAttribute("srcset", variant.webpSrcset);
+					}
+				}
+				var img = picture.querySelector("img");
+				if (img) img.src = variant.fallback;
+				root.dataset.bannerPicked = "true";
+				root.dataset.bannerVariant = String(index);
+			})();
+		</script>
 	</div>
 	{siteConfig.banner.dim.enable && (
 		<div class="banner-stage__scrim" style={`--banner-dim-opacity: ${dimOpacity}`}></div>
 	)}
 	{siteConfig.banner.homeText.enable && (
 		<div class="banner-stage__copy banner-stage__copy--home" data-banner-home-copy>
-			<div class="banner-stage__home-profile">
-				<img
-					class="banner-stage__avatar"
-					src={profileAvatarUrl}
-					alt=""
-					width="112"
-					height="112"
-					loading="eager"
-					decoding="async"
-				/>
-				<h1>{homeTitle}</h1>
-			</div>
+		<div class="banner-stage__home-profile">
+			<h1>{homeTitle}</h1>
+		</div>
 			<p
 				aria-label={defaultInitialSubtitle}
 				data-subtitle-state="complete"
@@ -888,17 +941,6 @@ const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 			display: flex
 			flex-direction: column
 			align-items: center
-			gap: var(--m3e-space-4)
-
-		.banner-stage__avatar
-			display: block
-			width: 7rem
-			height: 7rem
-			border: 3px solid rgba(255, 255, 255, 0.82)
-			border-radius: var(--shape-corner-full)
-			background: rgba(255, 255, 255, 0.18)
-			box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.28)
-			object-fit: cover
 
 		/* 首页 Hero 社交入口：压在壁纸上的玻璃圆钮，固定白字保证任何壁纸下都可读 */
 		.banner-stage__social
