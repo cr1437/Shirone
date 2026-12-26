@@ -52,10 +52,10 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 		repo: "cr1437/Shirone",
 		/** 仓库 ID，从 giscus.app 配置生成器获取（必填） */
 		repoId: "R_kgDOU_bqww",
-		/** Discussion 分类名，如 "Announcements"；留空表示不限制分类搜索范围 */
-		category: "Announcements",
+		/** 必须是开放式（Open-Ended）分类，首个评论者才能在无讨论时自动创建讨论。 */
+		category: "General",
 		/** 分类 ID，从 giscus.app 配置生成器获取（必填） */
-		categoryId: "DIC_kwDOU_bqw84DN5I8",
+		categoryId: "DIC_kwDOU_bqw84DN5I9",
 		/** 页面 ↔ Discussion 映射：pathname（默认）/ url / title / og:title / specific / number */
 		mapping: "specific",
 		/** 严格标题匹配（SHA-1 校验），避免 GitHub 模糊搜索误配相似标题 */
@@ -68,8 +68,8 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 		inputPosition: "bottom",
 		/** 明暗两套 giscus 主题（giscus 主题键或自定义主题 CSS URL），跟随站点明暗切换 */
 		theme: {
-			light: "https://www.churan.online/giscus/light.css?v=2",
-			dark: "https://www.churan.online/giscus/dark.css?v=2",
+			light: "https://www.churan.online/giscus/light.css?v=3",
+			dark: "https://www.churan.online/giscus/dark.css?v=3",
 		},
 		/** 评论语言："auto"（跟随站点）| giscus 语言码（如 "zh-CN"、"en"） */
 		lang: "auto",

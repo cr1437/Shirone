@@ -35,6 +35,13 @@ html[data-wallpaper-mode] body #category-bar-region {
 	html[data-wallpaper-mode] body[data-current-page="post"] .post-card .markdown-content li {
 		line-height: 1.85;
 	}
+
+	/* 评论区跟随正文的阅读列宽，避免输入框在宽屏上被拉得过长。 */
+	html[data-wallpaper-mode] body[data-current-page="post"] #comments {
+		width: 100%;
+		max-width: 48rem;
+		margin-inline: auto;
+	}
 }
 
 @media (max-width: 1023.98px) {

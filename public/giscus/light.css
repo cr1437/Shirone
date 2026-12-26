@@ -88,47 +88,103 @@ main {
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) {
-	border: 1px solid var(--color-border-default) !important;
-	border-radius: 12px !important;
-	background: var(--color-canvas-default) !important;
-	overflow: hidden;
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	overflow: visible;
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-tabs {
-	border-bottom-color: var(--color-border-muted) !important;
-	background: var(--color-canvas-subtle) !important;
+	border-bottom: 0 !important;
+	background: transparent !important;
+	padding: 0 0 0.55rem;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-tabs > div:first-child {
+	display: flex;
+	gap: 0.35rem;
+	margin: 0 !important;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-tabs button {
+	margin: 0 !important;
+	padding: 0.32rem 0.85rem !important;
+	border: 0 !important;
+	border-radius: 999px !important;
+	background: transparent !important;
+	color: var(--color-fg-muted) !important;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-tabs .color-bg-canvas {
+	background: var(--color-btn-primary-bg) !important;
+	color: var(--color-btn-primary-text) !important;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-md-toolbar {
+	display: none !important;
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-main {
-	margin: 10px;
+	margin: 0 !important;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-write {
+	border: 1px solid var(--color-border-default);
+	border-radius: 16px;
+	overflow: hidden;
+	background: var(--color-canvas-default);
+	transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-write:focus-within {
+	border-color: var(--color-accent-fg);
+	box-shadow: 0 0 0 2px rgba(38, 106, 89, 0.13);
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea {
-	border-color: var(--color-border-default) !important;
-	border-radius: 9px 9px 0 0 !important;
-	background: var(--color-canvas-inset) !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
 	color: var(--color-fg-default) !important;
-}
-
-.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea-extras {
-	border-color: var(--color-border-default) !important;
-	border-radius: 0 0 9px 9px !important;
-	background: var(--color-canvas-inset) !important;
+	padding: 12px 14px !important;
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea:focus {
-	border-color: var(--color-accent-fg) !important;
-	outline: none;
-	box-shadow: 0 0 0 2px rgba(38, 106, 89, 0.14);
+	outline: none !important;
+	box-shadow: none !important;
+	border: 0 !important;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea::placeholder {
+	color: var(--color-fg-subtle);
+	opacity: 0.85;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-textarea-extras {
+	border: 0 !important;
+	border-top: 1px dashed var(--color-border-muted) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	padding: 6px 12px !important;
+}
+
+.gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-markdown-hint {
+	color: var(--color-fg-subtle) !important;
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-bottom {
-	margin: 8px 10px 10px;
+	align-items: center;
+	margin: 0.75rem 0 0 !important;
 }
 
 .gsc-comment-box:not(:has(.gsc-comment-box-buttons a[href*="/api/oauth/authorize"])) .gsc-comment-box-buttons .btn-primary {
-	padding: 0.45rem 1.15rem !important;
-	border-radius: 9999px !important;
+	padding: 0.55rem 1.2rem !important;
+	border-radius: 999px !important;
 	font-weight: 600 !important;
+	box-shadow: none !important;
 }
