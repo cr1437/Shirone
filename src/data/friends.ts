@@ -24,6 +24,22 @@ export const friendsData: FriendItem[] = [
 		siteurl: "https://blog.fqzlr.top",
 		tags: ["Blog"],
 	},
+	{
+		id: 2,
+		title: "x1shang — 山与回响",
+		imgurl: "https://x1shang.top/apple-touch-icon.png",
+		desc: "山有轮廓，思绪没有。",
+		siteurl: "https://x1shang.top/",
+		tags: ["Blog"],
+	},
+	{
+		id: 3,
+		title: "二次元宅男录",
+		imgurl: "https://li8.me/favicon/avatar-180.png",
+		desc: "记录技术与生活——八奈奈的个人博客。",
+		siteurl: "https://li8.me/",
+		tags: ["Blog"],
+	},
 ];
 
 // 获取所有友情链接数据（稳定顺序，测试可复现）
