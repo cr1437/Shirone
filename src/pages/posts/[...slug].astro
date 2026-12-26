@@ -232,7 +232,7 @@ const jsonLd = {
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
 		<Card color="var(--card-bg)" radius="l" class="post-card z-10 px-6 md:px-9 pt-6 pb-4 relative w-full">
 			<!-- word count and reading time -->
-			<div class="flex flex-row text-[var(--on-surface-variant)] gap-5 mb-3 transition onload-animation">
+			<div class="flex flex-row text-[var(--on-surface-variant)] gap-5 mb-3 transition onload-animation post-step-1">
 				<div class="flex flex-row items-center">
 					<div class="transition h-6 w-6 rounded-[var(--shape-corner-xs)] bg-[var(--surface-container-high)] text-[var(--on-surface-variant)] flex items-center justify-center mr-2">
 						<Icon name="material-symbols:notes-rounded"></Icon>
@@ -253,7 +253,7 @@ const jsonLd = {
 			</div>
 
 			<!-- title -->
-			<div class="relative onload-animation">
+			<div class="relative onload-animation post-step-2">
 				<div
 					data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title"
 					class="transition w-full block font-bold mb-3
@@ -276,7 +276,7 @@ const jsonLd = {
 			</div>
 
 			<!-- metadata -->
-			<div class="onload-animation">
+			<div class="onload-animation post-step-3">
 				{isEncrypted && entry.data.hideHomeContent ? (
 					<div class="flex flex-wrap items-center gap-2 mb-5">
 						<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface-container-highest)] text-xs font-semibold text-[var(--primary)]">
@@ -306,7 +306,7 @@ const jsonLd = {
 					id="post-cover"
 					src={entry.data.image}
 					basePath={imageBasePath}
-					class="mb-8 rounded-xl banner-container onload-animation"
+					class="mb-8 rounded-xl banner-container onload-animation post-step-4"
 					loading="eager"
 					fetchPriority="high"
 					widths={[360, 720, 1080, 1440]}
@@ -318,21 +318,23 @@ const jsonLd = {
 
 
 			{aiSummaryOptions && entry.data.aiSummary && (
-				<AISummaryCard summary={entry.data.aiSummary} class="mb-6 onload-animation" />
+				<AISummaryCard summary={entry.data.aiSummary} class="mb-6 onload-animation post-step-4" />
 			)}
-            {isEncrypted ? (
-                <EncryptedContent
-                    password={entry.data.password!}
-                    scope={scope}
-                    hint={entry.data.passwordHint}
-                >
-                    <Content />
-                </EncryptedContent>
-            ) : (
-                <Markdown class="mb-6 onload-animation">
-                    <Content />
-                </Markdown>
-            )}
+            <div class="post-step-body onload-animation">
+                {isEncrypted ? (
+                    <EncryptedContent
+                        password={entry.data.password!}
+                        scope={scope}
+                        hint={entry.data.passwordHint}
+                    >
+                        <Content />
+                    </EncryptedContent>
+                ) : (
+                    <Markdown class="mb-6">
+                        <Content />
+                    </Markdown>
+                )}
+            </div>
 
 			{/* 系列块（cardPosition: bottom）紧贴正文之后：与 top 变体对称（元信息之后 / 正文之后），
 			    并排在版权、分享与 Continue reading 这些收尾区块之前——系列导航是「继续读」，
@@ -341,7 +343,7 @@ const jsonLd = {
 				<SeriesCard context={series} class="mb-6 onload-animation" />
 			)}
 
-			{licenseConfig.enable && <License title={entry.data.title} slug={entry.id} pubDate={entry.data.published} class="mb-6 rounded-xl license-container onload-animation"></License>}
+			{licenseConfig.enable && <License title={entry.data.title} slug={entry.id} pubDate={entry.data.published} class="mb-6 rounded-xl license-container onload-animation post-step-5"></License>}
 
 			{shareOptions && (
 				<ArticleShare
@@ -355,8 +357,8 @@ const jsonLd = {
 					postPath={canonicalPostUrl}
 					coverSelector={entry.data.image ? "#post-cover img" : undefined}
 					avatarUrl={authorAvatarUrl}
-					class="mb-6 rounded-xl onload-animation"
-				/>
+				class="mb-6 rounded-xl onload-animation post-step-5"
+			/>
 			)}
 
 			<ArticleDiscovery

@@ -7,9 +7,9 @@ import Icon from "@iconify/svelte";
 import {
 	applyThemeToDocument,
 	getStoredTheme,
-	setTheme,
+	setThemeWithTransition,
 } from "@utils/setting-utils.ts";
-import { onMount } from "svelte";
+import { onMount, tick } from "svelte";
 import type { LIGHT_DARK_MODE } from "@/types/config.ts";
 
 let mode: LIGHT_DARK_MODE = $state(AUTO_MODE);
@@ -45,9 +45,11 @@ onMount(() => {
 const seq: LIGHT_DARK_MODE[] = [LIGHT_MODE, DARK_MODE, AUTO_MODE];
 
 function switchScheme(newMode: LIGHT_DARK_MODE) {
-	mode = newMode;
-	setTheme(newMode);
-	menuOpen = false;
+	setThemeWithTransition(newMode, async () => {
+		mode = newMode;
+		menuOpen = false;
+		await tick();
+	});
 }
 
 function toggleScheme() {

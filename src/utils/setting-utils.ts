@@ -280,6 +280,82 @@ export function setTheme(theme: LIGHT_DARK_MODE): void {
 	applyThemeToDocument(theme);
 }
 
+interface ViewTransitionLike {
+	ready: Promise<void>;
+	finished: Promise<void>;
+}
+
+type DocumentWithViewTransition = Document & {
+	startViewTransition?: (callback: () => Promise<void> | void) => ViewTransitionLike;
+};
+
+function resolveIsDarkForMode(mode: LIGHT_DARK_MODE): boolean {
+	if (mode === LIGHT_MODE) return false;
+	if (mode === DARK_MODE) return true;
+	return Boolean(window.matchMedia?.("(prefers-color-scheme: dark)").matches);
+}
+
+/**
+ * 明暗主题切换（带圆形扩散揭示）：基于原生 View Transitions，从顶栏切换按钮位置展开新主题。
+ * 不支持该 API、开启「减少动态效果」或明暗视觉未变化（如切到仍为浅色的自动模式）时直接切换。
+ */
+export function setThemeWithTransition(
+	theme: LIGHT_DARK_MODE,
+	applyExtra?: () => void | Promise<void>,
+): void {
+	const doc = document as DocumentWithViewTransition;
+	const docEl = document.documentElement;
+	const runUpdate = async () => {
+		setTheme(theme);
+		if (applyExtra) await applyExtra();
+	};
+
+	const isDarkNow = docEl.classList.contains("dark");
+	if (
+		prefersReducedMotion() ||
+		typeof doc.startViewTransition !== "function" ||
+		resolveIsDarkForMode(theme) === isDarkNow
+	) {
+		runUpdate().catch(() => {});
+		return;
+	}
+
+	const btn = document.getElementById("scheme-switch");
+	const rect = btn?.getBoundingClientRect();
+	const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 48;
+	const y = rect ? rect.top + rect.height / 2 : 32;
+	const vw = window.innerWidth;
+	const vh = window.innerHeight;
+	const radius = Math.ceil(
+		Math.max(
+			Math.hypot(x, y),
+			Math.hypot(vw - x, y),
+			Math.hypot(x, vh - y),
+			Math.hypot(vw - x, vh - y),
+		),
+	);
+
+	docEl.style.setProperty("--theme-reveal-x", `${x.toFixed(1)}px`);
+	docEl.style.setProperty("--theme-reveal-y", `${y.toFixed(1)}px`);
+	docEl.style.setProperty("--theme-reveal-r", `${radius}px`);
+	docEl.classList.add("theme-vt");
+
+	try {
+		const transition = doc.startViewTransition(runUpdate);
+		transition.ready.catch(() => {});
+		const cleanup = () => {
+			docEl.classList.remove("theme-vt");
+			docEl.style.removeProperty("--theme-reveal-x");
+			docEl.style.removeProperty("--theme-reveal-y");
+			docEl.style.removeProperty("--theme-reveal-r");
+		};
+		void transition.finished.then(cleanup, cleanup);
+	} catch {
+		docEl.classList.remove("theme-vt");
+		runUpdate().catch(() => {});
+	}
+}
+
 export function getStoredTheme(): LIGHT_DARK_MODE {
 	return (localStorage.getItem("theme") as LIGHT_DARK_MODE) || DEFAULT_THEME;
 }

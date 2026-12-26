@@ -85,7 +85,7 @@ function load(wrapper, attempt = 0) {
 }
 ```
 For other blog themes, you can use the official embed script
-```HTML
+```html
 <script src="https://giscus.app/client.js"
   data-repo="OWNER/REPO"
   data-repo-id="<REPO_ID>"

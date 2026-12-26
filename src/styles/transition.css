@@ -62,3 +62,73 @@ html.is-animating .transition-swup-fade {
  * Restoring the stagger means picking the intended element list explicitly
  * rather than by nth-child. */
 
+/* ============================================================
+ * 明暗主题切换圆形扩散揭示（仅作用于脚本主动添加 html.theme-vt 的过渡）
+ * ============================================================ */
+html.theme-vt::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+    z-index: 1;
+}
+html.theme-vt::view-transition-new(root) {
+    animation: theme-circle-reveal 480ms cubic-bezier(0.2, 0, 0, 1) both;
+    mix-blend-mode: normal;
+    z-index: 2;
+}
+@keyframes theme-circle-reveal {
+    from {
+        clip-path: circle(0px at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 32px));
+    }
+    to {
+        clip-path: circle(var(--theme-reveal-r, 2000px) at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 32px));
+    }
+}
+
+/* ============================================================
+ * 文章页正文分节错峰入场：关闭外层容器整体淡入避免二次叠加，
+ * 仅按明确标记节点在 post 页面内阶梯入场
+ * ============================================================ */
+#swup-container[data-current-page="post"] > #content-wrapper.onload-animation,
+#swup-container[data-current-page="post"] .post-step-3 .onload-animation,
+#swup-container[data-current-page="post"] .post-step-4 .onload-animation,
+#swup-container[data-current-page="post"] .post-step-5 .onload-animation {
+    animation: none;
+    opacity: 1;
+}
+#swup-container[data-current-page="post"] .post-step-1.onload-animation {
+    animation-delay: var(--content-delay);
+}
+#swup-container[data-current-page="post"] .post-step-2.onload-animation {
+    animation-delay: calc(var(--content-delay) + 45ms);
+}
+#swup-container[data-current-page="post"] .post-step-3.onload-animation {
+    animation-delay: calc(var(--content-delay) + 90ms);
+}
+#swup-container[data-current-page="post"] .post-step-4.onload-animation {
+    animation-delay: calc(var(--content-delay) + 135ms);
+}
+#swup-container[data-current-page="post"] .post-step-body.onload-animation {
+    animation-delay: calc(var(--content-delay) + 180ms);
+}
+#swup-container[data-current-page="post"] .post-step-5.onload-animation {
+    animation-delay: calc(var(--content-delay) + 230ms);
+}
+#swup-container[data-current-page="post"] #comments.onload-animation {
+    animation-delay: calc(var(--content-delay) + 290ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.theme-vt::view-transition-old(root),
+    html.theme-vt::view-transition-new(root) {
+        animation: none !important;
+    }
+    #swup-container[data-current-page="post"] .onload-animation {
+        animation: none !important;
+        opacity: 1 !important;
+    }
+}
+html.motion-reduced #swup-container[data-current-page="post"] .onload-animation {
+    animation: none !important;
+    opacity: 1 !important;
+}
+

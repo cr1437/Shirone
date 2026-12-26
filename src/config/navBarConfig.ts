@@ -144,7 +144,7 @@ export const LinkPresets: Record<string, NavBarLink> = {
 	},
 	GitHub: {
 		name: "GitHub",
-		url: "https://github.com/LyraVoid/Shirone",
+		url: "https://github.com/cr1437",
 		icon: "fa7-brands:github",
 		external: true,
 		pageKey: "github",
@@ -154,20 +154,20 @@ export const LinkPresets: Record<string, NavBarLink> = {
 const defaultNavBarConfig: NavBarConfig = {
 	links: [
 		LinkPresets.Home,
-		LinkPresets.Archive,
 		LinkPresets.Friends,
+		LinkPresets.Projects,
 		LinkPresets.Moments,
-		LinkPresets.Anime,
-		LinkPresets.Compass,
-		LinkPresets.Albums,
 		LinkPresets.Support,
 		{
 			name: i18n(I18nKey.more),
 			icon: "material-symbols:apps-rounded",
 			children: [
+				LinkPresets.Archive,
+				LinkPresets.Anime,
+				LinkPresets.Compass,
+				LinkPresets.Albums,
 				LinkPresets.Oshi,
 				LinkPresets.Timeline,
-				LinkPresets.Projects,
 				LinkPresets.Devices,
 				LinkPresets.Games,
 				LinkPresets.Skills,

@@ -18,13 +18,16 @@ import albumInfo from "../../../public/images/albums/jinxuan/info.json";
 const posts = await Promise.all(
 	(await getSortedPosts()).slice(0, 6).map(async (post, index) => {
 		const { remarkPluginFrontmatter } = await render(post);
-		const hiddenForHome = isEncryptedPost(post.data) && post.data.hideHomeContent;
+		const encrypted = isEncryptedPost(post.data);
+		const hiddenForHome = encrypted && post.data.hideHomeContent;
 		const words = hiddenForHome ? 0 : (remarkPluginFrontmatter.words ?? 0);
 		return {
 			number: String(index + 1).padStart(2, "0"),
 			title: post.data.title,
-			summary: hiddenForHome
-				? i18n(I18nKey.postEncryptedSummary)
+			encrypted,
+			// 加密文章在列表只显示小锁与元信息，不显示「内容已加密」提示灰字
+			summary: encrypted
+				? ""
 				: (post.data.aiSummary || post.data.description || remarkPluginFrontmatter.excerpt || ""),
 			date: formatDateToYYYYMMDD(new Date(post.data.published)),
 			category: post.data.category ?? "",
@@ -75,7 +78,15 @@ const noticeHref = noticeLink?.url
 					<li>
 						<span class="desktop-home-magazine__number" aria-hidden="true">{post.number}</span>
 						<a href={post.href}>
-							<span class="desktop-home-magazine__title">{post.title}</span>
+							<span class="desktop-home-magazine__title">
+								{post.encrypted && (
+									<span class="desktop-home-magazine__lock" title={i18n(I18nKey.postEncryptedBadge)}>
+										<Icon name="material-symbols:lock-rounded" aria-hidden="true" />
+										<span class="sr-only">{i18n(I18nKey.postEncryptedBadge)}</span>
+									</span>
+								)}
+								{post.title}
+							</span>
 							{post.summary && <span class="desktop-home-magazine__summary">{post.summary}</span>}
 							<span class="desktop-home-magazine__meta">
 								<time datetime={post.date}>{post.date}</time>
@@ -256,6 +267,18 @@ const noticeHref = noticeLink?.url
 		line-height: 1.45;
 		letter-spacing: 0;
 		transition: color var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.desktop-home-magazine__lock {
+		display: inline-flex;
+		vertical-align: -0.16em;
+		margin-inline-end: 0.35rem;
+		color: var(--mc-primary);
+	}
+
+	.desktop-home-magazine__lock :global(svg) {
+		width: 1.05rem;
+		height: 1.05rem;
 	}
 
 	.desktop-home-magazine__posts a:hover .desktop-home-magazine__title { color: var(--primary); }
@@ -693,12 +716,7 @@ const noticeHref = noticeLink?.url
 				targetY = 0;
 			}
 
-			// 画框收拢后会露出纸面底色，顶栏不能再沿用壁纸上的白色透明样式。
-			if (heroP > 0.12) {
-				const navbar = document.getElementById("navbar");
-				navbar?.classList.remove("top-app-bar--transparent");
-				navbar?.classList.add("top-app-bar--scrolled");
-			}
+			// 顶栏透明/轻量样式不在此提前刷白，交给 Layout 的 scrollFunction 与透明态样式统一控制。
 
 			pointerX += (targetX - pointerX) * 0.1;
 			pointerY += (targetY - pointerY) * 0.1;

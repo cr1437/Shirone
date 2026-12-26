@@ -444,16 +444,14 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 </script>}
 
 <style>
-	/* 悬浮胶囊顶栏：不贴顶、不全宽铺满。
-	   压在壁纸上的透明材质与首页 Hero 三颗社交圆钮共用同一套玻璃配方：
-	   rgba(255 255 255 / .18) 底 + blur(16px) saturate(160%) + 细亮边和内侧高光。 */
+	/* 悬浮胶囊顶栏：非透明态用接近实色的页面底色薄层 + 细轮廓线，弱化玻璃感 */
 	.top-app-bar {
-		--top-app-bar-bg: rgba(255, 255, 255, 0.18);
-		--top-app-bar-bg-scrolled: rgba(255, 255, 255, 0.52);
-		--top-app-bar-border: rgba(255, 255, 255, 0.42);
+		--top-app-bar-bg: color-mix(in srgb, var(--page-bg) 93%, transparent);
+		--top-app-bar-bg-scrolled: color-mix(in srgb, var(--page-bg) 96%, transparent);
+		--top-app-bar-border: color-mix(in oklab, var(--outline-variant) 75%, transparent);
 		--top-app-bar-shadow:
-			0 0.5rem 1.5rem rgba(0, 0, 0, 0.2),
-			inset 0 1px 0 rgba(255, 255, 255, 0.32);
+			0 4px 16px -8px rgba(0, 0, 0, 0.1),
+			0 1px 3px rgba(0, 0, 0, 0.05);
 		position: fixed;
 		top: 0.75rem;
 		left: 0;
@@ -464,8 +462,8 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 		border: 1px solid var(--top-app-bar-border);
 		border-radius: var(--shape-corner-full);
 		background: var(--top-app-bar-bg);
-		-webkit-backdrop-filter: blur(16px) saturate(160%);
-		backdrop-filter: blur(16px) saturate(160%);
+		-webkit-backdrop-filter: blur(8px) saturate(115%);
+		backdrop-filter: blur(8px) saturate(115%);
 		box-shadow: var(--top-app-bar-shadow);
 		transition:
 			background-color var(--m3e-duration-medium) var(--m3e-easing-standard),
@@ -482,9 +480,9 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	}
 
 	:global(html.dark) .top-app-bar {
-		--top-app-bar-bg: rgba(255, 255, 255, 0.12);
-		--top-app-bar-bg-scrolled: rgba(24, 26, 34, 0.42);
-		--top-app-bar-border: rgba(255, 255, 255, 0.24);
+		--top-app-bar-bg: color-mix(in srgb, var(--page-bg) 92%, transparent);
+		--top-app-bar-bg-scrolled: color-mix(in srgb, var(--page-bg) 96%, transparent);
+		--top-app-bar-shadow: 0 4px 16px -8px rgba(0, 0, 0, 0.35);
 	}
 
 	.top-app-bar--scrolled:not(.top-app-bar--transparent) {
@@ -506,6 +504,13 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 
 	.top-app-bar--transparent .top-app-bar__nav-link {
 		border-radius: var(--shape-corner-full);
+	}
+
+	/* 首页下滚但仍在壁纸/收缩画框上方：仅加深暗纱保证白字可读，不回厚白玻璃 */
+	.top-app-bar--transparent.top-app-bar--scrolled {
+		background: rgba(16, 20, 28, 0.52);
+		border-color: rgba(255, 255, 255, 0.1);
+		box-shadow: 0 4px 20px -10px rgba(0, 0, 0, 0.2);
 	}
 
 	.top-app-bar--transparent .top-app-bar__nav-link--active:not(.top-app-bar__submenu-item) {

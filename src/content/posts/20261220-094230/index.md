@@ -83,7 +83,7 @@ function load(wrapper, attempt = 0) {
 }
 ```
 如果是其他的博客主题，你可用官方的嵌入脚本
-```HTML
+```html
 <script src="https://giscus.app/client.js"
   data-repo="OWNER/REPO"
   data-repo-id="<REPO_ID>"
