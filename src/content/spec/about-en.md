@@ -21,6 +21,7 @@ An Android app developer, currently in high school.
 ## ✦ Contact
 
 - GitHub: [@cr1437](https://github.com/cr1437)
+- X: [@cr100830](https://x.com/cr100830)
 - Bilibili: [Profile](https://space.bilibili.com/2101448217)
 - Email: <churan1437@qq.com>
 

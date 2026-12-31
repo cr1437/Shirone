@@ -21,6 +21,11 @@ export const profileConfig: ProfileConfig = withUserConfig("profile", {
 			url: "https://github.com/cr1437",
 		},
 		{
+			name: "X",
+			icon: "fa7-brands:x-twitter",
+			url: "https://x.com/cr100830",
+		},
+		{
 			name: "Bilibili",
 			icon: "fa7-brands:bilibili",
 			url: "https://space.bilibili.com/2101448217",

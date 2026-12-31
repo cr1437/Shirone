@@ -22,6 +22,7 @@
 ## ✦ 联系我
 
 - GitHub：[@cr1437](https://github.com/cr1437)
+- X：[@cr100830](https://x.com/cr100830)
 - Bilibili：[空间主页](https://space.bilibili.com/2101448217)
 - 邮箱：<churan1437@qq.com>
 
