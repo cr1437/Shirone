@@ -75,6 +75,49 @@ const profileLinks = profileConfig.links
 		return { ...link, href: plain ? link.url : url(link.url), external };
 	});
 
+function readMailtoAddress(mailto: string): string {
+	const raw = mailto.replace(/^mailto:/i, "").split("?")[0] ?? "";
+	try {
+		return decodeURIComponent(raw).trim();
+	} catch {
+		return raw.trim();
+	}
+}
+
+// 资料卡底部「联系方式」：QQ 号从会话链接的 uin 读取，邮箱从 mailto 读取，不在组件里重复写死账号。
+const qqLink = profileLinks.find((link) => {
+	if (!/^https?:/i.test(link.url)) return false;
+	try {
+		const parsed = new URL(link.url);
+		return /(^|\.)qq\.com$/i.test(parsed.hostname) && /^\d+$/.test(parsed.searchParams.get("uin") ?? "");
+	} catch {
+		return false;
+	}
+});
+const qqNumber = qqLink ? (new URL(qqLink.url).searchParams.get("uin") ?? "") : "";
+const emailLink = profileLinks.find((link) => /^mailto:/i.test(link.url));
+const emailAddress = emailLink ? readMailtoAddress(emailLink.url) : "";
+const directContacts = [
+	...(qqLink && qqNumber
+		? [{
+				href: qqLink.href,
+				icon: qqLink.icon,
+				label: `${qqLink.name} ${qqNumber}`,
+				value: qqNumber,
+				external: qqLink.external,
+			}]
+		: []),
+	...(emailLink && emailAddress
+		? [{
+				href: emailLink.href,
+				icon: emailLink.icon,
+				label: emailAddress,
+				value: emailAddress,
+				external: emailLink.external,
+			}]
+		: []),
+];
+
 function hrefFor(path?: string) {
 	return path ? url(path) : undefined;
 }
@@ -104,12 +147,12 @@ function isActive(link: (typeof links)[number]): boolean {
 			aria-controls="profile-popover"
 			aria-haspopup="true"
 			aria-expanded="false"
-			class="group flex h-10 shrink-0 items-center gap-2 px-2 text-[var(--on-surface)] transition whitespace-nowrap"
+			class="top-app-bar__brand group flex h-10 shrink-0 items-center gap-2 px-2 text-[var(--on-surface)] transition whitespace-nowrap"
 		>
 			<span class="top-app-bar__brand-avatar">
 				<img src={avatarUrl} alt="" width="32" height="32" loading="eager" decoding="async" />
 			</span>
-			<span class="text-lg font-bold group-hover:text-[var(--primary)]">{profileConfig.name}</span>
+			<span class="top-app-bar__brand-name text-lg font-bold group-hover:text-[var(--primary)]">{profileConfig.name}</span>
 		</a>
 		<nav class:list={["top-app-bar__nav hidden h-full shrink-0 items-center gap-1 xl:flex xl:w-max", siteConfig.topAppBar.contentAlign === "center" ? "xl:absolute xl:left-1/2 xl:-translate-x-1/2" : "ml-4"]} aria-label="Main navigation">
 			{links.map((link) => {
@@ -222,19 +265,27 @@ function isActive(link: (typeof links)[number]): boolean {
 				</div>
 			))}
 		</div>
-		<div class="profile-popover__sites">
-			<span class="profile-popover__sites-label">{i18n(I18nKey.otherSites)}</span>
-			<ul class="profile-popover__sites-list">
-				<li>
-					<a href={url("rss/")} title={i18n(I18nKey.rss)} aria-label={i18n(I18nKey.rss)} rel="me">
-						<Icon name="material-symbols:rss-feed-rounded" />
-					</a>
-				</li>
-			</ul>
-			<span class="profile-popover__sites-more" aria-hidden="true">
-				<Icon name="material-symbols:keyboard-arrow-down-rounded" />
-			</span>
-		</div>
+		{directContacts.length > 0 && (
+			<div class="profile-popover__sites">
+				<span class="profile-popover__sites-label">{i18n(I18nKey.contactInformation)}</span>
+				<ul class="profile-popover__contact-list">
+					{directContacts.map((contact) => (
+						<li>
+							<a
+								href={contact.href}
+								title={contact.label}
+								aria-label={contact.label}
+								target={contact.external ? "_blank" : undefined}
+								rel={contact.external ? "noopener noreferrer" : undefined}
+							>
+								<Icon name={contact.icon} aria-hidden="true" />
+								<span class="profile-popover__contact-value">{contact.value}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		)}
 	</div>
 </div>
 <div id="profile-heatmap-tooltip" class="profile-heatmap-tooltip" data-profile-tooltip role="tooltip" hidden></div>
@@ -553,7 +604,22 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 		color: var(--primary);
 	}
 
+	/* 左上角品牌触发区：悬停/聚焦打开资料卡时，名字向左滑进圆形头像、被头像盖住并淡出。
+	 * 只用 transform / opacity，不改变触发区宽度，顶栏导航不会跟着抖动。
+	 * isolate 让头像与名字的层级只在这个触发区内部比较，不会压到顶栏其他浮层。 */
+	.top-app-bar__brand {
+		isolation: isolate;
+	}
+
+	.top-app-bar__brand:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+		border-radius: var(--shape-corner-full);
+	}
+
 	.top-app-bar__brand-avatar {
+		position: relative;
+		z-index: 1;
 		display: flex;
 		flex-shrink: 0;
 		align-items: center;
@@ -563,6 +629,22 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 		overflow: hidden;
 		border-radius: var(--shape-corner-full);
 		box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent);
+	}
+
+	.top-app-bar__brand-name {
+		position: relative;
+		z-index: 0;
+		display: inline-block;
+		transform-origin: left center;
+		transition:
+			transform var(--m3e-duration-medium) var(--m3e-easing-emphasized),
+			opacity var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.top-app-bar__brand[aria-expanded="true"] .top-app-bar__brand-name {
+		/* 头像宽 2rem + gap 0.5rem + 0.25rem 深入头像，再略微缩小，像被头像“吞”进去。 */
+		transform: translateX(calc(-1 * (2rem + 0.5rem + 0.25rem))) scale(0.72);
+		opacity: 0;
 	}
 
 	.top-app-bar__brand-avatar img {
@@ -849,10 +931,11 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 
 	.profile-heatmap-tooltip[hidden] { display: none; }
 
+	/* 资料卡底部联系方式：左侧栏目标题，右侧两行可直接点击的 QQ 号与邮箱。 */
 	.profile-popover__sites {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.9rem;
 		margin: 1.1rem 0.9rem 0.9rem;
 		padding: 0.6rem 0.85rem;
 		border-radius: var(--shape-corner-l);
@@ -862,52 +945,63 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	}
 
 	.profile-popover__sites-label {
+		flex-shrink: 0;
 		color: var(--on-surface);
 		font: 600 0.78rem/1.4 var(--font-sans);
+		white-space: nowrap;
 	}
 
-	.profile-popover__sites-list {
+	.profile-popover__contact-list {
 		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		margin: 0 0 0 auto;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 0.3rem;
+		min-width: 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.profile-popover__sites-list a {
+	.profile-popover__contact-list li {
+		display: flex;
+		min-width: 0;
+	}
+
+	.profile-popover__contact-list a {
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		border-radius: var(--shape-corner-full);
-		background:
-			linear-gradient(var(--surface-container-lowest), var(--surface-container-lowest)),
-			var(--page-bg);
-		color: var(--on-surface);
+		gap: 0.4rem;
+		max-width: 100%;
+		min-width: 0;
+		border-radius: var(--shape-corner-xs);
+		color: var(--on-surface-variant);
+		font: 500 0.75rem/1.5 var(--font-sans);
+		font-variant-numeric: tabular-nums;
+		text-decoration: none;
 		transition: color var(--m3e-duration-short) var(--m3e-easing-standard);
 	}
 
-	.profile-popover__sites-list a:hover,
-	.profile-popover__sites-list a:focus-visible { color: var(--primary); }
+	.profile-popover__contact-list a:hover,
+	.profile-popover__contact-list a:focus-visible { color: var(--primary); }
 
-	.profile-popover__sites-list a :global(svg) {
+	.profile-popover__contact-list a:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+
+	.profile-popover__contact-list a :global(svg) {
 		display: block;
+		flex-shrink: 0;
 		width: 1rem;
 		height: 1rem;
 	}
 
-	.profile-popover__sites-more {
-		display: inline-flex;
-		align-items: center;
-		color: var(--on-surface-variant);
-	}
-
-	.profile-popover__sites-more :global(svg) {
-		display: block;
-		width: 1.1rem;
-		height: 1.1rem;
+	/* 长邮箱/长号码在 340px 卡宽内以省略号收尾，不撑破底栏。 */
+	.profile-popover__contact-value {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	@media (max-width: 1023.98px) {
@@ -915,6 +1009,14 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		/* 减少动态效果：名字不做滑动/缩放动画，打开资料卡时直接隐藏，关闭立即还原。 */
+		.top-app-bar__brand-name {
+			transition: none;
+		}
+		.top-app-bar__brand[aria-expanded="true"] .top-app-bar__brand-name {
+			transform: none;
+			opacity: 0;
+		}
 		.profile-popover,
 		.profile-popover[data-open="true"] {
 			transform: none;

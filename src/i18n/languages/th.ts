@@ -360,6 +360,7 @@ export const th: Translation = {
 	[Key.supportVoluntary]: "การสนับสนุนเป็นไปโดยสมัครใจ ไม่ว่าคุณจะสนับสนุนหรือไม่ ขอบคุณที่แวะมา",
 	[Key.supportAboutCta]: "หากเว็บไซต์นี้หรือ Shizako ช่วยคุณได้ ยินดีต้อนรับที่จะเลี้ยงชานมฉันหนึ่งแก้ว ขอบคุณสำหรับทุกการสนับสนุนจากใจ",
 	[Key.commonContacts]: "ช่องทางติดต่อ",
+	[Key.contactInformation]: "ช่องทางติดต่อ",
 	[Key.otherSites]: "เว็บไซต์อื่น",
 	[Key.postsHeatmap]: "แผนที่ความร้อนการโพสต์ในรอบปีที่ผ่านมา",
 	[Key.heatmapNoPosts]: "ไม่มีโพสต์ในช่วงนี้",

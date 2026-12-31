@@ -371,6 +371,7 @@ export const ko: Translation = {
 	[Key.supportVoluntary]: "후원은 전적으로 자발적입니다. 후원 여부와 관계없이 방문해 주셔서 감사합니다.",
 	[Key.supportAboutCta]: "이 사이트나 Shizako가 도움이 되었다면, 밀크티 한 잔 대접해 주셔도 좋습니다. 모든 후원을 진심으로 감사드립니다.",
 	[Key.commonContacts]: "연락처",
+	[Key.contactInformation]: "연락처",
 	[Key.otherSites]: "다른 사이트",
 	[Key.postsHeatmap]: "지난 1년간 게시물 활동 히트맵",
 	[Key.heatmapNoPosts]: "이 기간에 게시물이 없습니다",

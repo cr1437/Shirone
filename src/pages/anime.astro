@@ -6,8 +6,10 @@
 import AnimeSection from "@components/organisms/AnimeSection.svelte";
 import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { IS_EN_BUILD } from "@utils/build-locale";
 import { animeConfig } from "@/config/animeConfig";
 import { resolveI18nText } from "@utils/i18n-utils";
+import { animeEnglishByTitle } from "@/data/anime-en";
 import { getAnimeList } from "../utils/anime-data";
 
 if (!animeConfig.enable) {
@@ -17,7 +19,21 @@ if (!animeConfig.enable) {
 const pageTitle = resolveI18nText(animeConfig.title, I18nKey.anime);
 const pageDescription = resolveI18nText(animeConfig.description, I18nKey.animeBanner);
 
-const animes = await getAnimeList();
+const sourceAnimes = await getAnimeList();
+// 英文构建使用独立英文文案表；未收录的新条目保留原文，方便发现漏翻而非静默空白。
+const animes = IS_EN_BUILD
+	? sourceAnimes.map((anime) => {
+			const copy = animeEnglishByTitle[anime.title];
+			return copy
+				? {
+						...anime,
+						title: copy.title,
+						genres: copy.genres,
+						description: copy.description ?? anime.description,
+					}
+				: anime;
+		})
+	: sourceAnimes;
 ---
 
 <MainGridLayout title={pageTitle} description={pageDescription} page="anime">

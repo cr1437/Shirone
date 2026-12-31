@@ -55,3 +55,39 @@ html[data-wallpaper-mode] body #category-bar-region {
 
 	/* 手机深色顶栏统一交给 TopAppBar.astro 的方案 A 规则，不再用 #navbar 覆盖透明度与边框 */
 }
+
+/*
+ * 阅读页右侧文章大纲：
+ * - 侧栏外壳仍保持隐藏，大纲只存在于文章路由的 #swup-container 内，
+ *   因此 Swup 切换文章时会随正文一起替换 headings，不会停留在旧文章目录。
+ * - 仅桌面宽屏（≥1280px）显示；平板/手机继续使用右下角 FAB 目录。
+ */
+.post-reading-layout .post-toc-rail {
+	display: none;
+}
+
+@media (min-width: 1280px) {
+	html[data-wallpaper-mode] body[data-current-page="post"] .post-reading-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 15rem;
+		gap: 1rem;
+		align-items: start;
+	}
+
+	html[data-wallpaper-mode] body[data-current-page="post"] .post-reading-main {
+		min-width: 0;
+	}
+
+	html[data-wallpaper-mode] body[data-current-page="post"] .post-toc-rail {
+		position: sticky;
+		top: 5.5rem;
+		align-self: start;
+		display: block;
+		min-width: 0;
+	}
+
+	html[data-wallpaper-mode] body[data-current-page="post"] .post-toc-rail .sidebar-toc {
+		display: block;
+		width: 100%;
+	}
+}

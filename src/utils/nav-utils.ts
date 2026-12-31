@@ -102,7 +102,8 @@ export function resolvePageKey(
 		pathname === "/mita" ||
 		pathname === "/ryo" ||
 		pathname === "/kikuri" ||
-		pathname === "/nao"
+		pathname === "/nao" ||
+		pathname === "/violet"
 	)
 		return "characters";
 	return "";

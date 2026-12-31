@@ -4,7 +4,7 @@ import { url } from "@utils/url-utils";
 
 interface Props {
 	/** 当前所在角色页 */
-	current: "miku" | "mita" | "nina" | "subaru" | "ryo" | "kikuri" | "nao";
+	current: "miku" | "mita" | "nina" | "subaru" | "ryo" | "kikuri" | "nao" | "violet";
 }
 const { current } = Astro.props;
 
@@ -44,6 +44,12 @@ const tabs = [
 		href: url("/nao/"),
 		label: IS_EN_BUILD ? "Nao Tomori" : "友利奈绪",
 		accent: "#4E739C",
+	},
+	{
+		key: "violet",
+		href: url("/violet/"),
+		label: IS_EN_BUILD ? "Violet Evergarden" : "薇尔莉特·伊芙加登",
+		accent: "#5B7CC9",
 	},
 ] as const;
 ---

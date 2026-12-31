@@ -96,7 +96,17 @@ const showCover = $derived(Boolean(project.cover) && !coverFailed);
 		<div class="project-card__header">
 			{#if !showCover}
 				<span class="project-card__icon" aria-hidden="true">
-					<Icon icon={project.icon ?? "material-symbols:deployed-code-outline-rounded"} />
+					{#if project.iconImage}
+						<img
+							class="project-card__icon-image"
+							src={project.iconImage}
+							alt=""
+							loading="lazy"
+							decoding="async"
+						/>
+					{:else}
+						<Icon icon={project.icon ?? "material-symbols:deployed-code-outline-rounded"} />
+					{/if}
 				</span>
 			{/if}
 
@@ -290,6 +300,7 @@ const showCover = $derived(Boolean(project.cover) && !coverFailed);
 		display: flex
 		align-items: center
 		justify-content: center
+		overflow: hidden
 		width: 2.875rem
 		height: 2.875rem
 		flex-shrink: 0
@@ -307,6 +318,12 @@ const showCover = $derived(Boolean(project.cover) && !coverFailed);
 		> :global(svg)
 			width: 1.5rem
 			height: 1.5rem
+
+		> .project-card__icon-image
+			display: block
+			width: 100%
+			height: 100%
+			object-fit: cover
 
 		.project-card:hover &
 			transform: translateY(-0.125rem)

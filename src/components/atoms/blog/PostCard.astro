@@ -6,7 +6,8 @@ import { i18n } from "@i18n/translation";
  * M3E 博客原子 — PostCard 文章卡片。
  * 数据驱动：标题 / 描述 / 封面 / 元信息（复用 blog/PostMeta）/ 阅读时长。
  * 视觉对齐 display/Card 令牌：surface-container-high 基、corner-large、
- * hover 抬升阴影 + 标题 primary + 箭头滑出；有封面时桌面端右侧 28% 图。
+ * hover 抬升阴影 + 标题 primary + 箭头滑出；有封面时桌面端右侧 38% 图，
+ * 左缘用渐变遮罩融入卡片底色；手机端为置顶通栏封面并由底部渐隐过渡到正文。
  */
 import { Icon } from "astro-icon/components";
 import type { BlogMetaLink } from "./PostMeta.astro";
@@ -306,13 +307,16 @@ const titleLabel =
 
 		@media (min-width: bp-md)
 			position: absolute
-			top: 0.75rem
-			right: 0.75rem
-			bottom: 0.75rem
-			width: 28%
+			top: 0
+			right: 0
+			bottom: 0
+			width: 38%
 			height: auto
-			border-radius: var(--shape-corner-s)
+			border-radius: 0
 			overflow: hidden
+			/* 左缘从透明渐显为不透明：图片像从卡片底色里“长出来”，不再是贴上去的小图。 */
+			-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 36%, #000 100%)
+			mask-image: linear-gradient(to right, transparent 0%, #000 36%, #000 100%)
 
 	/* 封面触摸箭头：卡片 hover 时深色遮罩 + 白色大箭头（与原版封面一致） */
 	&__cover-mask
@@ -379,7 +383,7 @@ const titleLabel =
 	@media (min-width: bp-md)
 		flex-direction: column
 		&--cover &__body
-			padding-right: calc(28% + 1.5rem)
+			padding-right: calc(38% + 1.75rem)
 		/* 无封面时给右侧进入按钮（3.25rem + 0.75rem 边距）预留空间，描述提前换行 */
 		&:not(.m3-blog-postcard--cover) &__body
 			padding-right: 4.75rem
@@ -390,12 +394,15 @@ const titleLabel =
 		.m3-blog-postcard__title :global(.m3-accent-bar)
 			display: none
 
-		/* 封面内缩置顶：四周留 1rem、2:1 宽比、0.75rem 圆角 */
+		/* 封面置顶：保持卡片同宽，不额外加横向包裹；
+		   底部渐隐到卡片底色，避免出现一块硬邦邦的贴图。 */
 		&__cover
-			width: auto
+			width: 100%
 			aspect-ratio: 2 / 1
-			margin: 1rem 1rem 0
-			border-radius: var(--shape-corner-m)
+			margin: 0
+			border-radius: 0
+			-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%)
+			mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%)
 			> picture,
 			> picture > img
 				width: 100%
@@ -436,6 +443,8 @@ const titleLabel =
 			aspect-ratio: 16 / 9
 			margin: var(--m3e-space-4) var(--m3e-space-4) 0
 			border-radius: var(--shape-corner-m)
+			-webkit-mask-image: none
+			mask-image: none
 
 		/* 显式加入卡片根类，提高优先级并覆写 list 的封面让位内边距。 */
 		:global({shell-selector} .m3e-post-list--grid .m3-blog-postcard) &__body
@@ -471,9 +480,11 @@ const titleLabel =
 	@media (min-width: bp-md)
 		:global(.m3e-post-list--cover-left) &__cover
 			right: auto
-			left: 0.75rem
+			left: 0
+			-webkit-mask-image: linear-gradient(to left, transparent 0%, #000 36%, #000 100%)
+			mask-image: linear-gradient(to left, transparent 0%, #000 36%, #000 100%)
 
 		:global(.m3e-post-list--cover-left) &--cover &__body
 			padding-right: 1.5rem
-			padding-left: calc(28% + 1.5rem)
+			padding-left: calc(38% + 1.75rem)
 </style>

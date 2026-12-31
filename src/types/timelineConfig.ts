@@ -26,6 +26,8 @@ export interface TimelineItem {
 	enable?: boolean;
 	/** 节点标题（事件、职位或里程碑名称）。 */
 	title: string;
+	/** 英文构建显示的节点标题；缺省回退 title。 */
+	titleEn?: string;
 	/** 时间或时间范围（如 "2026.08", "2024.09 – 2026.06"）。 */
 	date: string;
 	/** 归属分类 key（对应 TimelineCategory.key）。 */

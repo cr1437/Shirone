@@ -3,29 +3,31 @@ import Card from "@components/atoms/display/Card.svelte";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { IS_EN_BUILD } from "@utils/build-locale";
 import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
 import mikuImg from "../assets/images/music/unknown-mother-goose.webp";
 import ninaImg from "../assets/images/characters/nina.gif";
 import ryoImg from "../assets/images/characters/ryo-cover.jpg";
 import subaruImg from "../assets/images/characters/subaru.gif";
 import kikuriImg from "../assets/images/characters/kikuri-cover.jpg";
 import naoImg from "../assets/images/characters/nao-cover.jpg";
+import violetImg from "../assets/images/characters/violet-cover.webp";
 
 const pageTitle = IS_EN_BUILD ? "Characters" : "动漫人物";
 const pageDescription = IS_EN_BUILD
-	? "Character profiles: Hatsune Miku, Iseri Nina, Awa Subaru, Yamada Ryō, Hiroi Kikuri and Nao Tomori."
-	: "动漫人物档案：初音未来、井芹仁菜、安和昴、山田凉、广井菊里与友利奈绪。";
+	? "Character profiles: Hatsune Miku, Iseri Nina, Awa Subaru, Yamada Ryō, Hiroi Kikuri, Nao Tomori and Violet Evergarden."
+	: "动漫人物档案：初音未来、井芹仁菜、安和昴、山田凉、广井菊里、友利奈绪与薇尔莉特·伊芙加登。";
 
 const labels = IS_EN_BUILD
 	? {
 			badge: "CHARACTERS",
 			subtitle:
-				"Six character profiles: an eternally-sixteen songstress, Togenashi Togeari's vocalist and drummer, two bassists from BOCCHI THE ROCK!, and a student council president with a camcorder.",
+				"Seven character profiles: an eternally-sixteen songstress, Togenashi Togeari's vocalist and drummer, two bassists from BOCCHI THE ROCK!, a student council president with a camcorder, and an Auto Memory Doll learning what love means.",
 			cta: "Read more",
 		}
 	: {
 			badge: "动漫人物",
 			subtitle:
-				"六位角色档案：一位是永远十六岁的歌姬，两位是刺刺的主唱和鼓手，两位是孤独摇滚的贝斯手，还有一位扛着摄像机的学生会长。",
+				"七位角色档案：一位是永远十六岁的歌姬，两位是刺刺的主唱和鼓手，两位是孤独摇滚的贝斯手，一位扛着摄像机的学生会长，还有一位替人写信的自动手记人偶。",
 			cta: "查看介绍",
 		};
 
@@ -84,6 +86,15 @@ const cards = [
 			? "Student council president of Hoshinoumi Academy · her figure erased from sight"
 			: "星之海学园学生会长 · 把自己从别人视野里抹掉的人",
 	},
+	{
+		href: url("/violet/"),
+		img: violetImg.src,
+		zh: "薇尔莉特·伊芙加登",
+		en: "Violet Evergarden",
+		desc: IS_EN_BUILD
+			? "Auto Memory Doll of the C.H. Postal Company · learning what love means, letter by letter"
+			: "C·H 邮递公司的自动手记人偶 · 在一封封信里读懂爱",
+	},
 ];
 ---
 
@@ -92,13 +103,18 @@ const cards = [
 		<!-- 顶部横幅 -->
 		<div class="flex w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
 			<Card color="var(--card-bg)" radius="l" class="z-10 p-6 lg:p-8 relative w-full">
-				<div class="flex flex-col gap-2">
-					<span class="text-xs font-bold tracking-[0.2em] uppercase text-[var(--on-surface-variant)]">{labels.badge}</span>
-					<h1 class="text-3xl lg:text-4xl font-black leading-tight text-[var(--on-surface)]">
-						{pageTitle}
-					</h1>
-					<div class="h-1.5 w-40 rounded-full" style="background: linear-gradient(90deg, #39C5BB, #D90E2C)"></div>
-					<p class="text-sm text-[var(--on-surface-variant)]">{labels.subtitle}</p>
+				<div class="flex items-start gap-4">
+					<span class="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--shape-corner-m)] bg-[var(--surface-container-high)] text-[var(--primary)]" aria-hidden="true">
+						<Icon name="material-symbols:person-heart-rounded" class="text-[1.65rem]" />
+					</span>
+					<div class="flex min-w-0 flex-col gap-2">
+						<span class="text-xs font-bold tracking-[0.2em] uppercase text-[var(--on-surface-variant)]">{labels.badge}</span>
+						<h1 class="text-3xl lg:text-4xl font-black leading-tight text-[var(--on-surface)]">
+							{pageTitle}
+						</h1>
+						<div class="h-1.5 w-40 rounded-full" style="background: linear-gradient(90deg, #39C5BB, #D90E2C 50%, #5B7CC9)"></div>
+						<p class="text-sm text-[var(--on-surface-variant)]">{labels.subtitle}</p>
+					</div>
 				</div>
 			</Card>
 		</div>

@@ -31,6 +31,12 @@ export const profileConfig: ProfileConfig = withUserConfig("profile", {
 			url: "mailto:churan1437@qq.com",
 		},
 		{
+			// QQ 会话链接：uin 即 QQ 号，资料卡底部联系方式也从这里读取号码。
+			name: "QQ",
+			icon: "fa7-brands:qq",
+			url: "https://wpa.qq.com/msgrd?v=3&uin=1400527478&site=qq&menu=yes",
+		},
+		{
 			name: i18n(I18nKey.support),
 			icon: "material-symbols:favorite-outline-rounded",
 			url: "/support/",

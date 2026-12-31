@@ -139,7 +139,8 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		// 「动漫人物」入口：初音未来与井芹仁菜的角色页合集（名称按构建语言取字面量）
 		name: IS_EN_BUILD ? "Characters" : "动漫人物",
 		url: "/characters/",
-		icon: "material-symbols:person-rounded",
+		// 人物 + 爱心：呼应「推し」/喜欢的角色，比通用人像更贴合动漫人物合集
+		icon: "material-symbols:person-heart-rounded",
 		pageKey: "characters",
 	},
 	GitHub: {
@@ -162,13 +163,13 @@ const defaultNavBarConfig: NavBarConfig = {
 			name: i18n(I18nKey.more),
 			icon: "material-symbols:apps-rounded",
 			children: [
-				LinkPresets.Archive,
+				// 「归档」与「我的设备」已下线：预设保留供需要时引用，
+				// 不再挂入默认「更多」菜单；对应路由见 archiveEnabled / devicesConfig。
 				LinkPresets.Anime,
 				LinkPresets.Compass,
 				LinkPresets.Albums,
 				LinkPresets.Oshi,
 				LinkPresets.Timeline,
-				LinkPresets.Devices,
 				LinkPresets.Games,
 				LinkPresets.Skills,
 				// 分类/标签入口不进导航菜单（避免菜单项过多），预设已登记指向独立页面，
@@ -193,12 +194,20 @@ function resolveName(name: string): string {
 }
 
 /**
+ * 归档页是否启用。
+ * 当前站点已下线归档页：默认导航不再挂入 Archive 预设，直接访问 /archive/ 会由
+ * src/pages/archive.astro 重定向到 404；内容仓声明式导航里的归档条目也会被裁剪。
+ */
+export const archiveEnabled: boolean = false;
+
+/**
  * 已关闭功能对应的站内路由（去尾斜杠），供 `pruneUnavailableNavLinks()` 裁剪导航入口。
  *
  * 功能关闭时对应页面会 `Astro.redirect("/404/")`，因此这些路由不得再出现在导航里。
  * 关闭判定只看配置，与导航结构无关，因此默认结构与内容仓声明式条目共用同一张表。
  */
 const unavailableFeatureRoutes: ReadonlySet<string> = new Set([
+	...(archiveEnabled ? [] : ["/archive"]),
 	...(friendsConfig.enable ? [] : ["/friends"]),
 	...(momentsConfig.enable ? [] : ["/moments"]),
 	...(animeConfig.enable ? [] : ["/anime"]),

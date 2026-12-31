@@ -32,8 +32,12 @@ export interface GameItem {
 	id: string;
 	/** 游戏名称。 */
 	name: string;
+	/** 英文构建显示的游戏名称；缺省回退 name。 */
+	nameEn?: string;
 	/** 开发商/工作室（如 miHoYo, FromSoftware）。 */
 	developer: string;
+	/** 英文构建显示的开发商/工作室；缺省回退 developer。 */
+	developerEn?: string;
 	/** 所属分类（对应 GameCategory.key）。 */
 	category: string;
 	/** 游玩状态。 */
@@ -52,8 +56,12 @@ export interface GameItem {
 	year?: string;
 	/** 类型标签（渲染为卡片上的 chips）。 */
 	tags?: string[];
+	/** 英文构建显示的类型标签；缺省回退 tags。 */
+	tagsEn?: string[];
 	/** 游戏简评/感受。 */
 	description: string;
+	/** 英文构建显示的游戏简评；缺省回退 description。 */
+	descriptionEn?: string;
 	/** 商店页、官网或评测链接。 */
 	link?: string;
 	/** 特别推荐标记（渲染 Featured 徽章）。 */

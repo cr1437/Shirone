@@ -4,6 +4,7 @@ import GamesSection from "@components/organisms/GamesSection.svelte";
 import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { resolveAsset } from "@utils/asset-utils";
+import { IS_EN_BUILD } from "@utils/build-locale";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { gamesConfig } from "@/config/gamesConfig";
 import { resolveGamesData } from "@/utils/feature-data";
@@ -21,10 +22,21 @@ const pageDescription = resolveI18nText(
 // 构建期解析封面：支持 src/assets 相对路径（走 Astro 图片管线）、
 // /public 绝对路径与远程 URL——Svelte 卡片直接拿到可用 URL。
 const items = await Promise.all(
-	resolveGamesData(gamesConfig).map(async (game) => ({
-		...game,
-		cover: game.cover ? await resolveAsset(game.cover) : undefined,
-	})),
+	resolveGamesData(gamesConfig).map(async (game) => {
+		const localized = IS_EN_BUILD
+			? {
+					...game,
+					name: game.nameEn ?? game.name,
+					developer: game.developerEn ?? game.developer,
+					tags: game.tagsEn ?? game.tags,
+					description: game.descriptionEn ?? game.description,
+				}
+			: game;
+		return {
+			...localized,
+			cover: localized.cover ? await resolveAsset(localized.cover) : undefined,
+		};
+	}),
 );
 ---
 

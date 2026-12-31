@@ -26,6 +26,11 @@ export const projectsConfig: ProjectsConfig = withUserConfig("projects", {
 			label: "Android",
 			icon: "material-symbols:android-rounded",
 		},
+		{
+			key: "astrbot",
+			label: "AstrBot",
+			icon: "material-symbols:smart-toy-outline-rounded",
+		},
 	],
 	// disabledKeys: [],
 });

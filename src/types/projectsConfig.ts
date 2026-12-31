@@ -20,12 +20,18 @@ export interface ProjectItem {
 	/** 稳定标识，用作列表 key 与测试选择器。 */
 	key: string;
 	title: string;
+	/** 英文构建使用的项目标题；缺省时回退 title。 */
+	titleEn?: string;
 	summary: string;
+	/** 英文构建使用的项目摘要；缺省时回退 summary。 */
+	summaryEn?: string;
 	category: ProjectCategory["key"];
 	phase: ProjectPhase;
 	technologies: string[];
 	/** 无封面时使用的 Iconify 图标。 */
 	icon?: string;
+	/** 无封面时使用的自定义项目图标图片（public 下的本地路径，如 /images/projects/xxx.png）；优先于 icon。 */
+	iconImage?: string;
 	/** 可选项目封面，建议使用本地 WebP/AVIF。 */
 	cover?: string;
 	/** 封面承载额外信息时提供；纯装饰封面留空。 */

@@ -14,6 +14,7 @@ import type { GameItem, GamesConfig } from "../types/gamesConfig.ts";
 import type { ProjectItem, ProjectsConfig } from "../types/projectsConfig.ts";
 import type { SkillItem, SkillsConfig } from "../types/skillsConfig.ts";
 import type { TimelineConfig, TimelineItem } from "../types/timelineConfig.ts";
+import { IS_EN_BUILD } from "./build-locale.ts";
 import { url } from "./url-utils.ts";
 
 /**
@@ -80,10 +81,17 @@ export function resolveProjectsData(
 	);
 	return filtered.map((item) => ({
 		...item,
+		title: IS_EN_BUILD ? (item.titleEn ?? item.title) : item.title,
+		summary: IS_EN_BUILD ? (item.summaryEn ?? item.summary) : item.summary,
 		cover: item.cover
 			? item.cover.startsWith("/")
 				? url(item.cover)
 				: item.cover
+			: undefined,
+		iconImage: item.iconImage
+			? item.iconImage.startsWith("/")
+				? url(item.iconImage)
+				: item.iconImage
 			: undefined,
 	}));
 }

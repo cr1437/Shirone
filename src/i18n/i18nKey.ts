@@ -366,6 +366,7 @@ enum I18nKey {
 	supportVoluntary = "supportVoluntary",
 	supportAboutCta = "supportAboutCta",
 	commonContacts = "commonContacts",
+	contactInformation = "contactInformation",
 	otherSites = "otherSites",
 	postsHeatmap = "postsHeatmap",
 	heatmapNoPosts = "heatmapNoPosts",

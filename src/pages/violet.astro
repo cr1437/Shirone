@@ -1,0 +1,179 @@
+---
+import { getEntry, render } from "astro:content";
+import Card from "@components/atoms/display/Card.svelte";
+import Markdown from "@components/content/Markdown.astro";
+import OshiTabs from "@components/molecules/OshiTabs.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { IS_EN_BUILD } from "@utils/build-locale";
+import { getMarkdownStylesheetAssets } from "@utils/markdown-assets";
+import portrait from "../assets/images/characters/violet-cover.webp";
+
+const pageTitle = IS_EN_BUILD ? "Violet Evergarden" : "薇尔莉特·伊芙加登";
+const pageDescription = IS_EN_BUILD
+	? "A character introduction of Violet Evergarden — the Auto Memory Doll who learns what love means, one letter at a time."
+	: "薇尔莉特·伊芙加登的角色介绍——从战场上的兵器，到替人写信的自动手记人偶。";
+
+const entryId = IS_EN_BUILD ? "violet-en" : "violet";
+const post = await getEntry("spec", entryId);
+if (!post) {
+	throw new Error("Violet Evergarden page content not found");
+}
+const { Content, remarkPluginFrontmatter } = await render(post);
+const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
+	remarkPluginFrontmatter.markdownSyntaxes,
+);
+
+const accent = "#5B7CC9";
+
+const labels = IS_EN_BUILD
+	? {
+			badge: "Character Profile",
+			infoTitle: "Basic Info",
+			colorLabel: "Image colour",
+			accentNote: "Portrait: anime still (via Moegirlpedia)",
+		}
+	: {
+			badge: "角色介绍",
+			infoTitle: "基本资料",
+			colorLabel: "代表色",
+			accentNote: "配图：动画截图（萌娘百科收录）",
+		};
+
+type Row = [string, string];
+const infoRows: Row[] = IS_EN_BUILD
+	? [
+			["Name", "Violet Evergarden（ヴァイオレット・エヴァーガーデン）"],
+			["Aliases", "Little Violet · Big Sister Violet · Wei'e · Taylor's early mispronunciation of her name"],
+			["Hair · Eyes", "Blonde · Blue"],
+			["Height", "161 cm (TV anime) · 167 cm (movie)"],
+			["Age", "about 14 when she left the army → about 17"],
+			[
+				"Voice",
+				"Yui Ishikawa（Japanese）· Ji Guanlin（TV Mandarin）· Ye Zhiqiu（movie Mandarin）",
+			],
+			["Occupation", "Auto Memory Doll, C.H. Postal Company"],
+			[
+				"Tags",
+				"Blonde and blue-eyed · braided buns · ribbon · bolero jacket · dress · gloves · boots · mechanical hands · loyal · superhuman strength · gap moe · healer · soldier (past) · deadpan (early)",
+			],
+			[
+				"Area",
+				"Mainly Leidenschaftlich; travels across the continent for work",
+			],
+			[
+				"Connected to",
+				"Gilbert Bougainvillea · Claudia Hodgins · the Evergarden family",
+			],
+			[
+				"Series",
+				"Violet Evergarden（light novel / TV anime / side story / movie）",
+			],
+			[
+				"Created by",
+				"Kana Akatsuki（story）· Akiko Takase（illustration）· Kyoto Animation（anime）",
+			],
+		]
+	: [
+			["本名", "ヴァイオレット・エヴァーガーデン（Violet Evergarden）"],
+			["别号", "小薇、薇妹、薇姐、薇鹅、薇鹅莉特·伊芙嘎登"],
+			["发色 · 瞳色", "金发 · 蓝瞳"],
+			["身高", "161cm（TV 动画）· 167cm（剧场版）"],
+			["年龄", "约 14 岁（退役时）→ 约 17 岁"],
+			[
+				"声优",
+				"石川由依（日语）· 季冠霖（TV 动画中配）· 叶知秋（剧场版中配）",
+			],
+			["职业", "C·H 邮递公司 · 自动手记人偶"],
+			[
+				"萌点",
+				"金发碧眼、盘发、领巾、波列罗夹克、连衣裙、手套、长靴、义手、忠犬、怪力女、反差萌、治愈系、不懂爱、军人（过去）、三无（早期）",
+			],
+			["活动范围", "以莱丁谢夫特里希国为主，工作时足迹遍布整个大陆"],
+			[
+				"相关人物",
+				"吉尔伯特·布干维利亚、克劳迪亚·霍金斯、伊芙加登家族",
+			],
+			[
+				"登场作品",
+				"《紫罗兰永恒花园》（轻小说 / TV 动画 / 外传 / 剧场版）",
+			],
+			[
+				"创作者",
+				"晓佳奈（原作）· 高濑亚贵子（插画）· 京都动画（动画制作）",
+			],
+		];
+
+// 代表色单独成行，其余资料按字段摊平为自适应网格
+const colorRow: Row = [labels.colorLabel, accent];
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription} page="about">
+	{markdownStylesheetAssets.map(({ pack, css }) => <style is:inline slot="head" data-swup-optional={pack} set:html={css}></style>)}
+	<div class="flex flex-col gap-4 w-full">
+		<OshiTabs current="violet" />
+
+		<!-- 顶部横幅 -->
+		<div class="flex w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
+			<Card color="var(--card-bg)" radius="l" class="z-10 p-6 lg:p-8 relative w-full">
+				<div class="flex flex-col gap-2">
+					<span class="text-xs font-bold tracking-[0.2em] uppercase text-[var(--on-surface-variant)]">{labels.badge}</span>
+					<h1 class="text-3xl lg:text-4xl font-black leading-tight text-[var(--on-surface)]">
+						{IS_EN_BUILD ? "Violet Evergarden" : "薇尔莉特·伊芙加登"}
+						<span class="text-lg lg:text-2xl font-bold text-[var(--on-surface-variant)]">/ Violet Evergarden</span>
+					</h1>
+					<div class="h-1.5 w-28 rounded-full" style={`background: ${accent}`}></div>
+				</div>
+			</Card>
+		</div>
+
+		<!-- 信息卡：全宽横幅，内部自适应多列。窄屏单列竖排，宽屏字段横向摊开。 -->
+		<div class="w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
+			<Card color="var(--card-bg)" radius="l" class="z-10 p-5 lg:p-8 relative w-full">
+				<div class="flex flex-col gap-2 mb-5">
+					<span class="text-xs font-bold tracking-[0.2em] uppercase text-[var(--on-surface-variant)]">{labels.infoTitle}</span>
+					<h2 class="text-2xl lg:text-3xl font-black leading-tight text-[var(--on-surface)]">
+						{IS_EN_BUILD ? "Violet Evergarden" : "薇尔莉特·伊芙加登"}
+						<span class="text-base lg:text-xl font-bold text-[var(--on-surface-variant)]">/ VIOLET EVERGARDEN</span>
+					</h2>
+				</div>
+
+				<div class="flex flex-col md:flex-row gap-6 items-start">
+					<!-- 头像：窄屏整宽，宽屏固定一栏 -->
+					<div class="w-full md:w-[13rem] lg:w-[15rem] shrink-0">
+						<img src={portrait.src} alt="Violet Evergarden" class="w-full rounded-[var(--shape-corner-m)] cursor-zoom-in oshi-zoom" />
+						<div class="pt-2 text-center text-[0.68rem] text-[var(--on-surface-variant)] opacity-80">{labels.accentNote}</div>
+					</div>
+
+					<!-- 资料字段：自适应网格，minmax(min(15rem,100%),1fr) 随屏宽自动增减列数 -->
+					<dl
+						class="flex-1 min-w-0 w-full grid gap-x-8 gap-y-0 content-start"
+						style="grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));"
+					>
+						{infoRows.map(([k, v]) => (
+							<div class="flex gap-3 border-t border-[var(--outline-variant)] py-2.5 items-baseline">
+								<dt class="w-[5rem] shrink-0 font-bold text-[var(--on-surface-variant)]">{k}</dt>
+								<dd class="flex-1 min-w-0 text-[var(--on-surface)]">{v}</dd>
+							</div>
+						))}
+						<div class="flex gap-3 border-t border-[var(--outline-variant)] py-2.5 items-center">
+							<dt class="w-[5rem] shrink-0 font-bold text-[var(--on-surface-variant)]">{colorRow[0]}</dt>
+							<dd class="flex-1 flex items-center gap-2 text-[var(--on-surface)]">
+								<span class="inline-block h-4 w-4 rounded-full border border-[var(--outline-variant)]" style={`background: ${accent}`}></span>
+								<span>{accent}</span>
+							</dd>
+						</div>
+					</dl>
+				</div>
+			</Card>
+		</div>
+
+		<!-- 正文：全宽单栏，与文章页一致 -->
+		<div class="flex w-full rounded-[var(--shape-corner-l)] overflow-hidden relative">
+			<Card color="var(--card-bg)" radius="l" class="z-10 p-6 lg:p-8 relative w-full">
+				<Markdown class="mt-2">
+					<Content />
+				</Markdown>
+			</Card>
+		</div>
+	</div>
+</MainGridLayout>

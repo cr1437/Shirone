@@ -3,7 +3,13 @@ import ArchivePanel from "@components/organisms/ArchivePanel.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { archiveEnabled } from "@/config/navBarConfig";
 import { getSortedPostsList } from "../utils/content-utils";
+
+// 归档页已下线：直接访问 /archive/（含 ?category= / ?tag= 查询）一律跳转 404。
+if (!archiveEnabled) {
+	return Astro.redirect("/404/");
+}
 
 const sortedPostsList = await getSortedPostsList();
 const archiveSummary = `${sortedPostsList.length} ${i18n(I18nKey.postsCount)}`;
@@ -12,4 +18,3 @@ const archiveSummary = `${sortedPostsList.length} ${i18n(I18nKey.postsCount)}`;
 <MainGridLayout title={i18n(I18nKey.archive)} description={archiveSummary} page="archive">
     <ArchivePanel sortedPosts={sortedPostsList} client:visible></ArchivePanel>
 </MainGridLayout>
-

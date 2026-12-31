@@ -12,7 +12,9 @@ import { withUserConfig } from "../utils/config-overlay.ts";
  * 注：设备的具体清单数据（设备名、品牌、规格、感受说明、图片等）请在 `src/data/devices.ts` 中维护。
  */
 export const devicesConfig: DevicesConfig = withUserConfig("devices", {
-	enable: true,
+	// 「我的设备」已从站点下线：关闭页面，导航入口由 navBarConfig 自动裁剪，
+	// 直接访问 /devices/ 会重定向到 404（见 src/pages/devices.astro）。
+	enable: false,
 	title: "$t:devices",
 	description: "$t:devicesBanner",
 	categories: [

@@ -106,7 +106,9 @@ export const sidebarConfig: SidebarConfig = withUserConfig("sidebar", {
 		{ type: "calendar", enable: true, slot: "top", column: "secondary" },
 		{
 			type: "toc",
-			enable: true,
+			// 阅读页右侧大纲改由文章路由在 #swup-container 内渲染（随 Swup 更新 headings）；
+			// 持久侧栏里的旧副本不再渲染，避免重复 id 与导航后标题过期。
+			enable: false,
 			slot: "sticky",
 			column: "secondary",
 			pages: ["post"],

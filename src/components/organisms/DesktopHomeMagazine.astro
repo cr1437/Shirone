@@ -467,6 +467,12 @@ const noticeHref = noticeLink?.url
 			animation: home-wall-focus 1100ms var(--home-ease-out) both;
 		}
 
+		/* 横幅（非全屏）模式没有 BannerStage 的 1.05 overscan：入场动画同样只落在独立 scale 上，
+		 * 这里补一份基础 overscan，鼠标视差平移时横幅边缘也不会露出舞台底色。 */
+		html[data-home-motion="active"]:not([data-wallpaper-mode="fullscreen"]) body[data-current-page="home"] #banner-wrapper .banner-stage__image {
+			transform: scale(1.05);
+		}
+
 		html[data-home-motion="active"] body[data-current-page="home"] #banner-wrapper .banner-stage__copy--home {
 			translate: calc(var(--hero-px) * 3px) calc(var(--hero-py) * 3px);
 			transform: translateY(calc(var(--hero-p) * -80px)) !important;
@@ -607,9 +613,18 @@ const noticeHref = noticeLink?.url
 
 	}
 
+	/*
+	 * 首屏壁纸入场只驱动独立的 scale 属性，完全不碰 transform：
+	 * 全屏壁纸模式由 BannerStage 给 .banner-stage__image 基础 transform: scale(1.05)
+	 * 作为超出视口的 overscan；此前 keyframes 用 transform（末帧 scale(1)）且 animation
+	 * 以 both 填充，动画结束后会覆盖基础 overscan，鼠标视差再把 .banner-stage__media
+	 * 平移 ±6px，壁纸边缘就会露出页面底色（黑边）。
+	 * 独立 scale 与基础 transform 相乘：1.04 → 1 对应有效缩放 1.092 → 1.05，
+	 * 动画全程及结束后横向至少留 2.5%（1024px 宽即 25.6px）余量，始终盖住视差位移。
+	 */
 	@keyframes home-wall-focus {
-		from { transform: scale(1.04); }
-		to { transform: scale(1); }
+		from { scale: 1.04; }
+		to { scale: 1; }
 	}
 
 	@keyframes home-rise {
