@@ -116,7 +116,10 @@ export function generateMainContentClasses(
 		"transition-swup-fade",
 		"col-span-2",
 		"lg:col-span-1",
-		"overflow-hidden",
+		// 只裁横向溢出，不能用 overflow-hidden：后者会建立滚动容器，
+		// 截断文章页右侧 .post-toc-rail 的 position: sticky，目录就跟着正文滚走。
+		// overflow-x: clip 不建立滚动容器，纵向保持 visible，sticky 才能生效。
+		"overflow-x-clip",
 		"min-w-0",
 	];
 	if (isDualColumn(config)) {
