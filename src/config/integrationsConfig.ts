@@ -87,7 +87,10 @@ export const swupOptions: NonNullable<Parameters<typeof swup>[0]> = {
 	theme: false as const,
 	ignore: ['a[href="#"]', '#language-switch'],
 	animationClass: "transition-swup-",
-	containers: ["main", "#toc"],
+	// 只留 main：文章目录已迁进文章路由的 #swup-container（.post-toc-rail），
+	// 随 main 一起替换。不能再把 #toc 列为容器——它只在文章页存在，
+	// 从文章返回首页时当前/目标文档容器集合对不上，Swup 会 abort，进度条一直卡在加载态。
+	containers: ["main"],
 	smoothScrolling: true,
 	cache: true,
 	preload: true,
