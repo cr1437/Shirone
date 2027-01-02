@@ -80,10 +80,17 @@ html[data-wallpaper-mode] body #category-bar-region {
 
 	html[data-wallpaper-mode] body[data-current-page="post"] .post-toc-rail {
 		position: sticky;
-		top: 5.5rem;
+		/* 右栏垂直居中：以视口中线为锚点，transform 把自身中心拉到 50dvh，随滚动一直停在右边中间 */
+		top: 50dvh;
+		transform: translateY(-50%);
 		align-self: start;
 		display: block;
 		min-width: 0;
+	}
+
+	html[data-wallpaper-mode] body[data-current-page="post"] .post-toc-rail .sidebar-toc__content {
+		/* 居中后上下各留 6rem：目录再长也不会顶进顶栏或贴到底部 */
+		max-height: calc(100dvh - 12rem);
 	}
 
 	html[data-wallpaper-mode] body[data-current-page="post"] .post-toc-rail .sidebar-toc {
