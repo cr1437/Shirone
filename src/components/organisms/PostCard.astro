@@ -10,10 +10,11 @@ import path from "node:path";
 import PostCard from "@components/atoms/blog/PostCard.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { getCoverHue } from "@utils/cover-gradient";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { isEncryptedPost } from "@utils/post-encryption";
-import { getCategoryUrl, getDir, getTagUrl } from "@utils/url-utils";
 import { getProjectImageLoader } from "@utils/project-images";
+import { getCategoryUrl, getDir, getTagUrl } from "@utils/url-utils";
 
 interface Props {
 	class?: string;
@@ -115,6 +116,9 @@ if (image) {
 	}
 }
 
+// 封面主色相（构建期取色）：有封面时给渐变占位用；无封面或远程封面为 null
+const coverHue = image ? await getCoverHue(image, imageBasePath) : null;
+
 const categoryLink = category
 	? { name: category, href: getCategoryUrl(category) }
 	: null;
@@ -144,6 +148,7 @@ const excerpt =
 	imageSizes="(max-width: 767px) 100vw, (min-width: 1280px) 438px, 38vw"
 	imageWidth={coverWidth}
 	imageHeight={coverHeight}
+	coverHue={coverHue}
 	published={formatDateToYYYYMMDD(published)}
 	updated={updated ? formatDateToYYYYMMDD(updated) : undefined}
 	pinned={pinned}

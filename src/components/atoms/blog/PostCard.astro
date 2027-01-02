@@ -26,6 +26,8 @@ interface Props {
 	imageWidth?: number;
 	imageHeight?: number;
 	imageAlt?: string;
+	/** 封面主色相（0-359，构建期从封面图取色）。有值且封面未加载完成时展示渐变占位 */
+	coverHue?: number | null;
 	published?: string;
 	updated?: string;
 	pinned?: boolean;
@@ -49,6 +51,7 @@ const {
 	imageWidth,
 	imageHeight,
 	imageAlt = "",
+	coverHue = null,
 	published,
 	updated,
 	pinned = false,
@@ -131,7 +134,14 @@ const titleLabel =
 	</div>
 	{hasCover ? (
 		<a class="m3-blog-postcard__cover" href={href} aria-label={title}>
-			<span class="m3-blog-postcard__cover-loading" aria-hidden="true"></span>
+			<span
+				class:list={[
+					"m3-blog-postcard__cover-loading",
+					{ "m3-blog-postcard__cover-loading--gradient": coverHue != null },
+				]}
+				style={coverHue != null ? `--cover-hue: ${coverHue}` : undefined}
+				aria-hidden="true"
+			></span>
 			<picture>
 				{imageAvifSrcset && <source type="image/avif" srcset={imageAvifSrcset} sizes={imageSizes} />}
 				<img
@@ -293,6 +303,11 @@ const titleLabel =
 			aspect-ratio: 1
 			border-radius: var(--shape-corner-full)
 			background: var(--primary-container)
+		/* 渐变占位（LQIP）：色相来自封面图本身，三色 135deg 分布；加载完成后随 --done 淡出 */
+		> :global(.m3-blog-postcard__cover-loading--gradient)
+			background: linear-gradient(135deg, oklch(0.88 0.06 var(--cover-hue)) 0%, oklch(0.82 0.09 calc(var(--cover-hue) + 36)) 50%, oklch(0.76 0.10 calc(var(--cover-hue) + 72)) 100%)
+		> :global(.m3-blog-postcard__cover-loading--gradient)::after
+			display: none
 		> :global(.m3-blog-postcard__cover-loading--done)
 			opacity: 0
 			pointer-events: none
@@ -487,4 +502,8 @@ const titleLabel =
 		:global(.m3e-post-list--cover-left) &--cover &__body
 			padding-right: 1.5rem
 			padding-left: calc(38% + 1.75rem)
+
+/* —— 深色模式：封面渐变占位换成低明度版本，避免整块发亮 —— */
+:global(html.dark) .m3-blog-postcard__cover-loading--gradient
+	background: linear-gradient(135deg, oklch(0.42 0.05 var(--cover-hue)) 0%, oklch(0.36 0.07 calc(var(--cover-hue) + 36)) 50%, oklch(0.30 0.08 calc(var(--cover-hue) + 72)) 100%)
 </style>

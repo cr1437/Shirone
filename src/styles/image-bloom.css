@@ -29,6 +29,28 @@
 	pointer-events: none;
 }
 
+/* 封面主色渐变占位（LQIP）：色相来自封面图平均色，三色 135deg 分布，
+   替代 Tonal Bloom 的径向辉光；图片加载完成后同样由 --loaded 淡出。 */
+.image-bloom-layer--gradient {
+	background: linear-gradient(
+		135deg,
+		oklch(0.88 0.06 var(--cover-hue)) 0%,
+		oklch(0.82 0.09 calc(var(--cover-hue) + 36)) 50%,
+		oklch(0.76 0.1 calc(var(--cover-hue) + 72)) 100%
+	);
+	filter: none;
+	opacity: 1;
+}
+
+:root.dark .image-bloom-layer--gradient {
+	background: linear-gradient(
+		135deg,
+		oklch(0.42 0.05 var(--cover-hue)) 0%,
+		oklch(0.36 0.07 calc(var(--cover-hue) + 36)) 50%,
+		oklch(0.3 0.08 calc(var(--cover-hue) + 72)) 100%
+	);
+}
+
 .image-bloom-img {
 	opacity: 0;
 	transition: opacity var(--image-bloom-duration, var(--m3e-duration-medium)) var(--m3e-easing-standard);
