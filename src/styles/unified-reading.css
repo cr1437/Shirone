@@ -80,9 +80,14 @@ html[data-wallpaper-mode] body #category-bar-region {
 
 	html[data-wallpaper-mode] body[data-current-page="post"] .post-toc-rail {
 		position: sticky;
-		/* 右栏垂直居中：以视口中线为锚点，transform 把自身中心拉到 50dvh，随滚动一直停在右边中间 */
+		/* 右栏：垂直以视口中线为锚点（50dvh + translateY(-50%)），
+		   水平用 translateX 推出文章列之外，贴到页面容器右缘：
+		   内容列固定 72rem，容器宽 min(100vw, --page-width)，差值的一半就是右侧留白 */
 		top: 50dvh;
-		transform: translateY(-50%);
+		transform: translate(
+			calc((min(100vw, var(--page-width)) - 72rem) / 2 - 0.5rem),
+			-50%
+		);
 		align-self: start;
 		display: block;
 		min-width: 0;
