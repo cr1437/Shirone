@@ -27,7 +27,6 @@ import {
 	getSortedPosts,
 	type PostForList,
 } from "@utils/content-utils";
-import { getCoverHue } from "@utils/cover-gradient";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { getMarkdownStylesheetAssets } from "@utils/markdown-assets";
 import { getSourceMarkdownSyntaxSnapshot } from "@utils/markdown-source-syntaxes.mjs";
@@ -187,10 +186,6 @@ const effectiveDescription =
 const ogImage = entry.data.image
 	? await resolveAsset(entry.data.image, imageBasePath)
 	: undefined;
-// 封面主色相：给封面渐变占位用（无封面 / 远程封面为 null）
-const coverHue = entry.data.image
-	? await getCoverHue(entry.data.image, imageBasePath)
-	: null;
 
 const canonicalPostUrl = getPostUrl(entry);
 
@@ -299,7 +294,6 @@ const jsonLd = {
 					id="post-cover"
 					src={entry.data.image}
 					basePath={imageBasePath}
-					gradientHue={coverHue}
 					class="mb-8 rounded-xl banner-container onload-animation"
 					loading="eager"
 					fetchPriority="high"

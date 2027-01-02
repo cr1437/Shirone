@@ -20,8 +20,6 @@ interface Props {
 	sizes?: string;
 	formats?: Array<"avif" | "webp">;
 	quality?: number;
-	/** 封面主色相（0-359，构建期从图片取色）。有值时用三色渐变替代径向辉光占位 */
-	gradientHue?: number | null;
 }
 
 const {
@@ -37,7 +35,6 @@ const {
 	sizes,
 	formats,
 	quality,
-	gradientHue = null,
 } = Astro.props;
 const className = Astro.props.class;
 
@@ -86,13 +83,7 @@ const resolvedAspectRatio = aspectRatio ?? (!isLocal ? "16 / 9" : undefined);
 	]}
 	style={[resolvedAspectRatio ? `aspect-ratio: ${resolvedAspectRatio}` : "", bloomVars].filter(Boolean).join("; ")}
 >
-    {bloomEnabled && (
-		<div
-			class:list={["image-bloom-layer", { "image-bloom-layer--gradient": gradientHue != null }]}
-			style={gradientHue != null ? `--cover-hue: ${gradientHue}` : undefined}
-			aria-hidden="true"
-		></div>
-	)}
+    {bloomEnabled && <div class="image-bloom-layer" aria-hidden="true"></div>}
     <div class="transition absolute inset-0 dark:bg-black/10 bg-opacity-50 pointer-events-none z-2"></div>
     {isLocal && img && formats && formats.length > 0 && (
 		<Picture
